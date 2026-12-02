@@ -35,3 +35,4 @@ deploy/certs/
 *.log
 *.apk
 !docs/**/*.apk
+docs/Instrukciya_zapuska_i_zashity.docx
