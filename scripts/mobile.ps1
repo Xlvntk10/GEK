@@ -7,8 +7,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 if (Test-Path 'R:\') {
-    $mapping = (& subst.exe) | Where-Object { $_ -like 'R:*' }
-    if (-not $mapping -or -not $mapping.EndsWith($projectRoot.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) {
+    # Вывод subst.exe с кириллицей в пути искажается кодировкой консоли,
+    # поэтому проверяем, что R: — эта же папка, по самому файлу скрипта.
+    $marker = 'R:\scripts\mobile.ps1'
+    $same = (Test-Path $marker) -and ((Get-FileHash $marker).Hash -eq (Get-FileHash $PSCommandPath).Hash)
+    if (-not $same) {
         throw 'R: is already in use. Choose a free drive in scripts/mobile.ps1.'
     }
 } else {
