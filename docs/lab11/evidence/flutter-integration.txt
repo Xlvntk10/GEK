@@ -1,0 +1,549 @@
+﻿Resolving dependencies...
+Downloading packages...
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.11.1 (1.12.0 available)
+  test_api 0.7.14 (0.7.15 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+4 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Gradle task 'assembleDebug'...                             15,7s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...          997ms
+D/FlutterRenderer(17638): Width is zero. 0,0
+D/FlutterRenderer(17638): Width is zero. 0,0
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/WindowLayoutComponentImpl(17638): Register WindowLayoutInfoListener on Context=kz.academyai.academy_ai_mobile.MainActivity@20b234d, of which baseContext=android.app.ContextImpl@eaca84e
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+I/ademy_ai_mobile(17638): Compiler allocated 5551KB to compile void android.view.ViewRootImpl.performTraversals(long)
+flutter.bat : VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:57561/2cJ1_WkCpY4=/
+At line:1 char:1300
++ ... :CI='true'; & R:\.tools\flutter\bin\flutter.bat drive --driver=test_d ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (VMServiceFlutte...1/2cJ1_WkCpY4=/:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+VMServiceFlutterDriver: Isolate found with number: 3538322238023783
+VMServiceFlutterDriver: Isolate 3538322238023783 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+I/flutter (17638): 00:00 +0: регистрация, CRUD словаря, IELTS, офлайн и выход на реальном API
+VMServiceFlutterDriver: Connected to Flutter application.
+D/InsetsController(17638): hide(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:0e1cdb03: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/ProfileInstaller(17638): Installing profile for kz.academyai.academy_ai_mobile
+I/Surface (17638): Creating surface for consumer unnamed-17638-2 with slotExpansion=1 for 64 slots
+I/Surface (17638): Creating surface for consumer ImageReader-1440x3120f1m3-17638-0 with slotExpansion=1 for 64 slots
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:9d554233: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+I/HWUI    (17638): Using FreeType backend (prop=Auto)
+D/InsetsController(17638): show(ime())
+D/InsetsController(17638): Setting requestedVisibleTypes to 511 (was 503)
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:8f08f559: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:8f08f559: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+W/RemoteInputConnectionImpl(17638): requestCursorUpdates on inactive InputConnection
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:1713ea66: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:1713ea66: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:5b4217a2: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:5b4217a2: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+W/RemoteInputConnectionImpl(17638): getSurroundingText on inactive InputConnection
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:a24c71bd: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:a24c71bd: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:046ca488: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:046ca488: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:7bc7ad21: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:7bc7ad21: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:f93d45f6: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:f93d45f6: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.view.ImeBackAnimationController@d0d8279
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.view.ImeBackAnimationController@d0d8279
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:220fe12a: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): hide(ime())
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/InsetsController(17638): Setting requestedVisibleTypes to 503 (was 511)
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:9d554233: onCancelled at PHASE_CLIENT_ANIMATION_CANCEL
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/CompatChangeReporter(17638): Compat change id reported: 395521150; UID 10247; state: ENABLED
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+W/InteractionJankMonitor(17638): Initializing without READ_DEVICE_CONFIG permission. enabled=false, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=kz.academyai.academy_ai_mobile
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+I/ImeTracker(17638): system_server:238f7a1d: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+W/RemoteInputConnectionImpl(17638): requestCursorUpdates on inactive InputConnection
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+W/RemoteInputConnectionImpl(17638): getSurroundingText on inactive InputConnection
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+W/RemoteInputConnectionImpl(17638): requestCursorUpdates on inactive InputConnection
+W/RemoteInputConnectionImpl(17638): getSurroundingText on inactive InputConnection
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+W/ademy_ai_mobile(17638): Weak pointer dereference blocked for 14 milliseconds.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+I/ademy_ai_mobile(17638): NativeAlloc concurrent mark compact GC freed 2793KB AllocSpace bytes, 16(1168KB) LOS objects, 49% free, 3108KB/6216KB, paused 2.680ms,7.179ms total 38.641ms
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+W/RemoteInputConnectionImpl(17638): getSurroundingText on inactive InputConnection
+W/RemoteInputConnectionImpl(17638): requestCursorUpdates on inactive InputConnection
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+E/AccessibilityBridge(17638): transform has not been initialized for id = 105
+I/AccessibilityBridge(17638): Semantics tree:SemanticsNode id=0 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:  +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:  +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:  +-- rect.ltrb=(0.0, 0.0, 1440.0, 3120.0)
+I/AccessibilityBridge(17638): Semantics tree:  +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:  SemanticsNode id=1 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:    +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:    +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:    +-- rect.ltrb=(0.0, 0.0, 411.42856, 891.4286)
+I/AccessibilityBridge(17638): Semantics tree:    +-- transform=[3.5, 0.0, 0.0, 0.0, 0.0, 3.5, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:    SemanticsNode id=104 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:      +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:      +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:      +-- rect.ltrb=(0.0, 0.0, 411.42856, 891.4286)
+I/AccessibilityBridge(17638): Semantics tree:      +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:      SemanticsNode id=106 identifier=null label=null actions=0 flags=2048
+I/AccessibilityBridge(17638): Semantics tree:        +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:        +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:        +-- rect.ltrb=(0.0, 0.0, 411.42856, 891.4286)
+I/AccessibilityBridge(17638): Semantics tree:        +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 101.71205, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:        SemanticsNode id=123 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:          +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:          +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:          +-- rect.ltrb=(0.0, 0.0, 411.42856, 97.14286)
+I/AccessibilityBridge(17638): Semantics tree:          +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:          SemanticsNode id=124 identifier=null label=Back actions=4194305 flags=2097352
+I/AccessibilityBridge(17638): Semantics tree:            +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:            +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:            +-- rect.ltrb=(0.0, 0.0, 48.0, 48.0)
+I/AccessibilityBridge(17638): Semantics tree:            +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.0, 45.142857, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:          SemanticsNode id=125 identifier=null label=Новое слово actions=0 flags=4608
+I/AccessibilityBridge(17638): Semantics tree:            +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:            +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:            +-- rect.ltrb=(0.0, 0.0, 132.39746, 28.0)
+I/AccessibilityBridge(17638): Semantics tree:            +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 72.0, 55.142857, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:        SemanticsNode id=107 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:          +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:          +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:          +-- rect.ltrb=(0.0, 0.0, 411.42856, 770.2857)
+I/AccessibilityBridge(17638): Semantics tree:          +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 97.14286, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:          SemanticsNode id=108 identifier=null label=null actions=0 flags=262144
+I/AccessibilityBridge(17638): Semantics tree:            +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:            +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:            +-- rect.ltrb=(0.0, 0.0, 411.42856, 601.0)
+I/AccessibilityBridge(17638): Semantics tree:            +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=109 identifier=null label=Слово или фраза (English) * actions=4194305 flags=2097360
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 76.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 12.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:              SemanticsNode id=110 identifier=null label=80 characters remaining actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:                +-- rect.ltrb=(0.0, 0.0, 26.783594, 16.0)
+I/AccessibilityBridge(17638): Semantics tree:                +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 328.645, 60.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=111 identifier=null label=Перевод * actions=4194305 flags=2097360
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 76.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 88.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:              SemanticsNode id=112 identifier=null label=120 characters remaining actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:                +-- rect.ltrb=(0.0, 0.0, 33.927734, 16.0)
+I/AccessibilityBridge(17638): Semantics tree:                +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 321.50082, 60.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=113 identifier=null label=Пример предложения actions=4194305 flags=2621648
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 100.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 164.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:              SemanticsNode id=114 identifier=null label=300 characters remaining actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:                +-- rect.ltrb=(0.0, 0.0, 33.927734, 16.0)
+I/AccessibilityBridge(17638): Semantics tree:                +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 321.50082, 84.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=115 identifier=null label=Навык IELTS
+I/AccessibilityBridge(17638): Reading actions=4194305 flags=69206024
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 56.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 264.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=116 identifier=null label=Уровень CEFR
+I/AccessibilityBridge(17638): B1 actions=4194305 flags=69206024
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 56.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 332.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=117 identifier=null label=Сложность: ★★★ actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 21.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 400.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=118 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 48.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 421.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:              SemanticsNode id=119 identifier=null label=3 actions=4194496 flags=10485952
+I/AccessibilityBridge(17638): Semantics tree:                +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:                +-- rect.ltrb=(161.71428, 0.0, 209.71428, 48.0)
+I/AccessibilityBridge(17638): Semantics tree:                +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:              SemanticsNode id=105 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- textDirection=null
+I/AccessibilityBridge(17638): Semantics tree:                +-- rect.ltrb=(0.0, 0.0, 0.0, 0.0)
+I/AccessibilityBridge(17638): Semantics tree:                +-- transform=null
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=120 identifier=null label=Уже выучено actions=4194305 flags=270598336
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 56.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 469.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=122 identifier=null label=Добавить слово actions=4194305 flags=2097352
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 48.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 525.0, 0.0, 1.0]
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:10b7e49f: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+D/InsetsController(17638): Setting requestedVisibleTypes to 511 (was 503)
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:ca42ddde: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:ca42ddde: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+D/InputConnectionAdaptor(17638): The input method toggled cursor monitoring on
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:66d6a329: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:66d6a329: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:ea1dea2e: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:ea1dea2e: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:14f3c033: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:14f3c033: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:00e3e449: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:00e3e449: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:9793e937: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): hide(ime())
+D/InsetsController(17638): Setting requestedVisibleTypes to 503 (was 511)
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.view.ImeBackAnimationController@d0d8279
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.view.ImeBackAnimationController@d0d8279
+W/RemoteInputConnectionImpl(17638): getSurroundingText on inactive InputConnection
+W/RemoteInputConnectionImpl(17638): requestCursorUpdates on inactive InputConnection
+W/RemoteInputConnectionImpl(17638): requestCursorUpdates on inactive InputConnection
+W/RemoteInputConnectionImpl(17638): getSurroundingText on inactive InputConnection
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+E/AccessibilityBridge(17638): transform has not been initialized for id = 133
+I/AccessibilityBridge(17638): Semantics tree:SemanticsNode id=0 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:  +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:  +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:  +-- rect.ltrb=(0.0, 0.0, 1440.0, 3120.0)
+I/AccessibilityBridge(17638): Semantics tree:  +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:  SemanticsNode id=1 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:    +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:    +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:    +-- rect.ltrb=(0.0, 0.0, 411.42856, 891.4286)
+I/AccessibilityBridge(17638): Semantics tree:    +-- transform=[3.5, 0.0, 0.0, 0.0, 0.0, 3.5, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:    SemanticsNode id=132 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:      +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:      +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:      +-- rect.ltrb=(0.0, 0.0, 411.42856, 891.4286)
+I/AccessibilityBridge(17638): Semantics tree:      +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:      SemanticsNode id=134 identifier=null label=null actions=0 flags=2048
+I/AccessibilityBridge(17638): Semantics tree:        +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:        +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:        +-- rect.ltrb=(0.0, 0.0, 411.42856, 891.4286)
+I/AccessibilityBridge(17638): Semantics tree:        +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 101.71205, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:        SemanticsNode id=151 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:          +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:          +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:          +-- rect.ltrb=(0.0, 0.0, 411.42856, 97.14286)
+I/AccessibilityBridge(17638): Semantics tree:          +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:          SemanticsNode id=152 identifier=null label=Back actions=4194305 flags=2097352
+I/AccessibilityBridge(17638): Semantics tree:            +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:            +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:            +-- rect.ltrb=(0.0, 0.0, 48.0, 48.0)
+I/AccessibilityBridge(17638): Semantics tree:            +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.0, 45.142857, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:          SemanticsNode id=153 identifier=null label=Изменить слово actions=0 flags=4608
+I/AccessibilityBridge(17638): Semantics tree:            +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:            +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:            +-- rect.ltrb=(0.0, 0.0, 170.12402, 28.0)
+I/AccessibilityBridge(17638): Semantics tree:            +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 72.0, 55.142857, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:        SemanticsNode id=135 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:          +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:          +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:          +-- rect.ltrb=(0.0, 0.0, 411.42856, 770.2857)
+I/AccessibilityBridge(17638): Semantics tree:          +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 97.14286, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:          SemanticsNode id=136 identifier=null label=null actions=0 flags=262144
+I/AccessibilityBridge(17638): Semantics tree:            +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:            +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:            +-- rect.ltrb=(0.0, 0.0, 411.42856, 601.0)
+I/AccessibilityBridge(17638): Semantics tree:            +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=137 identifier=null label=Слово или фраза (English) * actions=4194305 flags=2097360
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 76.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 12.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:              SemanticsNode id=138 identifier=null label=71 characters remaining actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:                +-- rect.ltrb=(0.0, 0.0, 26.783594, 16.0)
+I/AccessibilityBridge(17638): Semantics tree:                +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 328.645, 60.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=139 identifier=null label=Перевод * actions=4194305 flags=2097360
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 76.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 88.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:              SemanticsNode id=140 identifier=null label=110 characters remaining actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:                +-- rect.ltrb=(0.0, 0.0, 41.071877, 16.0)
+I/AccessibilityBridge(17638): Semantics tree:                +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 314.3567, 60.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=141 identifier=null label=Пример предложения actions=4194305 flags=2621648
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 100.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 164.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:              SemanticsNode id=142 identifier=null label=277 characters remaining actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:                +-- rect.ltrb=(0.0, 0.0, 41.071877, 16.0)
+I/AccessibilityBridge(17638): Semantics tree:                +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 314.3567, 84.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=143 identifier=null label=Навык IELTS
+I/AccessibilityBridge(17638): Reading actions=4194305 flags=69206024
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 56.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 264.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=144 identifier=null label=Уровень CEFR
+I/AccessibilityBridge(17638): B1 actions=4194305 flags=69206024
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 56.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 332.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=145 identifier=null label=Сложность: ★★★ actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 21.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 400.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=146 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=UNKNOWN
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 48.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 421.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:              SemanticsNode id=147 identifier=null label=3 actions=4194496 flags=10485952
+I/AccessibilityBridge(17638): Semantics tree:                +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:                +-- rect.ltrb=(161.71428, 0.0, 209.71428, 48.0)
+I/AccessibilityBridge(17638): Semantics tree:                +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:              SemanticsNode id=133 identifier=null label=null actions=0 flags=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:                +-- textDirection=null
+I/AccessibilityBridge(17638): Semantics tree:                +-- rect.ltrb=(0.0, 0.0, 0.0, 0.0)
+I/AccessibilityBridge(17638): Semantics tree:                +-- transform=null
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=148 identifier=null label=Уже выучено actions=4194305 flags=270598336
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 56.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 469.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:            SemanticsNode id=150 identifier=null label=Сохранить изменения actions=4194305 flags=2097352
+I/AccessibilityBridge(17638): Semantics tree:              +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:              +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:              +-- rect.ltrb=(0.0, 0.0, 371.42856, 48.0)
+I/AccessibilityBridge(17638): Semantics tree:              +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 20.0, 525.0, 0.0, 1.0]
+I/AccessibilityBridge(17638): Semantics tree:    SemanticsNode id=154 identifier=null label=Слово «resilient» добавлено actions=0 flags=32768
+I/AccessibilityBridge(17638): Semantics tree:      +-- headingLevel=0
+I/AccessibilityBridge(17638): Semantics tree:      +-- textDirection=LTR
+I/AccessibilityBridge(17638): Semantics tree:      +-- rect.ltrb=(0.0, 0.0, 411.42856, 63.0)
+I/AccessibilityBridge(17638): Semantics tree:      +-- transform=[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 724.6873, 0.0, 1.0]
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:286e6a61: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+D/InsetsController(17638): Setting requestedVisibleTypes to 511 (was 503)
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:defbfddb: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:defbfddb: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+D/InputConnectionAdaptor(17638): The input method toggled cursor monitoring on
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:33914074: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): hide(ime())
+D/InsetsController(17638): Setting requestedVisibleTypes to 503 (was 511)
+W/RemoteInputConnectionImpl(17638): getSurroundingText on inactive InputConnection
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.view.ImeBackAnimationController@d0d8279
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.view.ImeBackAnimationController@d0d8279
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:872f2aed: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+D/InsetsController(17638): Setting requestedVisibleTypes to 511 (was 503)
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:9000ecc5: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:9000ecc5: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+D/InputConnectionAdaptor(17638): The input method toggled cursor monitoring on
+I/AssistStructure(17638): Flattened final assist data: 440 bytes, containing 1 windows, 3 views
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.view.ImeBackAnimationController@d0d8279
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.view.ImeBackAnimationController@d0d8279
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:872f2aed: onShown
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:72f50685: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): hide(ime())
+D/InsetsController(17638): Setting requestedVisibleTypes to 503 (was 511)
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+I/ImeTracker(17638): system_server:d5443078: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:c3f6107d: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+D/InsetsController(17638): Setting requestedVisibleTypes to 511 (was 503)
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+D/InputConnectionAdaptor(17638): The input method toggled cursor monitoring on
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.view.ImeBackAnimationController@d0d8279
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.view.ImeBackAnimationController@d0d8279
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:b9fc3b0a: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): hide(ime())
+D/InsetsController(17638): Setting requestedVisibleTypes to 503 (was 511)
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:c3f6107d: onCancelled at PHASE_CLIENT_ANIMATION_CANCEL
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+I/ImeTracker(17638): system_server:78f87114: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:6d83acc5: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+D/InsetsController(17638): Setting requestedVisibleTypes to 511 (was 503)
+D/InputConnectionAdaptor(17638): The input method toggled cursor monitoring on
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.view.ImeBackAnimationController@d0d8279
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.view.ImeBackAnimationController@d0d8279
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:6d83acc5: onShown
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:57e054c1: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): hide(ime())
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+D/InsetsController(17638): Setting requestedVisibleTypes to 503 (was 511)
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+I/ImeTracker(17638): system_server:9f58d69e: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/FlutterJNI(17638): Sending viewport metrics to the engine.
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:39b68b60: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+D/InsetsController(17638): Setting requestedVisibleTypes to 511 (was 503)
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:6b348de3: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): show(ime())
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:6b348de3: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+D/InputConnectionAdaptor(17638): The input method toggled cursor monitoring on
+I/ImeTracker(17638): kz.academyai.academy_ai_mobile:d64b6130: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false userId 0 displayId 0
+D/InsetsController(17638): hide(ime())
+D/InsetsController(17638): Setting requestedVisibleTypes to 503 (was 511)
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.view.ImeBackAnimationController@d0d8279
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.view.ImeBackAnimationController@d0d8279
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: io.flutter.embedding.android.FlutterActivity$1@fe7d12f
+D/WindowOnBackDispatcher(17638): setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+D/WindowOnBackDispatcher(17638): setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@c3be0d8
+I/ademy_ai_mobile(17638): NativeAlloc concurrent mark compact GC freed 352KB AllocSpace bytes, 14(1728KB) LOS objects, 49% free, 3316KB/6632KB, paused 685us,5.440ms total 16.482ms
+E/ConsumerBase(17638): [ImageReader-1440x3120f1m3-17638-0] abandonLocked: ConsumerBase is abandoned!
+I/flutter (17638): 00:32 +1: (tearDownAll)
+I/flutter (17638): 00:32 +2: All tests passed!
+All tests passed.

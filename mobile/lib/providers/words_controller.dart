@@ -5,7 +5,7 @@ import '../repositories/words_repository.dart';
 import '../services/api_client.dart';
 import '../utils/filters.dart';
 
-/// Состояние экрана «Мой словарь»: загрузка, фильтры, CRUD и офлайн-режим.
+/// Состояние экрана «Личный словарь»: загрузка, фильтры, CRUD и офлайн-режим.
 class WordsController extends ChangeNotifier {
   final WordsRepository repository;
   final void Function()? onUnauthorized;

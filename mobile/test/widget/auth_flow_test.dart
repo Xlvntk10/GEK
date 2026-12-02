@@ -72,7 +72,7 @@ void main() {
       expect(find.text('Привет, Аружан!'), findsOneWidget);
       for (final (tab, title) in [
         ('Уроки', 'Моя библиотека'),
-        ('Словарь', 'Мой словарь'),
+        ('Словарь', 'Личный словарь'),
         ('IELTS', 'IELTS Studio'),
         ('Профиль', 'Мой профиль'),
       ]) {

@@ -8,7 +8,7 @@ import '../widgets/status_banner.dart';
 import '../widgets/word_card.dart';
 import 'word_form_screen.dart';
 
-/// Экран «Мой словарь»: полный CRUD через /api/words, поиск, фильтр, сортировка.
+/// Экран «Личный словарь»: полный CRUD через /api/words, поиск, фильтр, сортировка.
 class WordsScreen extends StatefulWidget {
   final WordsController controller;
   const WordsScreen({super.key, required this.controller});
@@ -91,7 +91,7 @@ class _WordsScreenState extends State<WordsScreen> {
             child: RefreshIndicator(
               onRefresh: c.load,
               child: pageList([
-                heading('Мой словарь', 'Слова для IELTS — только твои, на сервере'),
+                heading('Личный словарь', 'Слова для IELTS — только твои, на сервере'),
                 TextField(
                   key: const Key('word-search'),
                   controller: search,

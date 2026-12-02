@@ -69,7 +69,7 @@ with st.sidebar:
         st.error(str(error))
     st.markdown(f"[Swagger UI]({BASE_URL}/docs)")
 
-tab_words, tab_add, tab_lessons = st.tabs(["📋 Мой словарь", "➕ Добавить слово", "📚 Уроки"])
+tab_words, tab_add, tab_lessons = st.tabs(["📋 Личный словарь", "➕ Добавить слово", "📚 Уроки"])
 
 with tab_words:
     col_search, col_skill, col_level = st.columns([3, 2, 1])

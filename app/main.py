@@ -22,7 +22,7 @@ from app.routers.words import router as words_router
 from app.routers.mobile_auth import router as mobile_auth_router
 from app.database.db import lab_engine as default_lab_engine
 
-# Модуль «Мой словарь» и мобильные аккаунты используют собственный Bearer-токен,
+# Модуль «Личный словарь» и мобильные аккаунты используют собственный Bearer-токен,
 # поэтому cookie-проверка веб-аккаунтов Supabase к этим путям не применяется.
 LAB_PATHS = ("/api/words", "/api/mobile/")
 
@@ -33,7 +33,7 @@ def lab_api_enabled():
 
 def create_app(database_engine=None, accounts=None, lab_engine=None):
     application = FastAPI(title="Academy AI", version="2.0.0",
-        description="IELTS-платформа: уроки, IELTS Studio, планировщик и CRUD «Мой словарь» (/api/words).")
+        description="IELTS-платформа: уроки, IELTS Studio, планировщик и CRUD «Личный словарь» (/api/words).")
     application.state.engine = database_engine if database_engine is not None else engine
     application.state.lab_engine = lab_engine if lab_engine is not None else default_lab_engine
     cloud = application.state.engine.dialect.name == "postgresql"

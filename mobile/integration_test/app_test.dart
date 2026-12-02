@@ -65,7 +65,8 @@ void main() {
     await tester.enterText(find.byKey(const Key('register-email')), email);
     await tester.enterText(find.byKey(const Key('register-password')), 'Ielts2026');
     await tester.enterText(find.byKey(const Key('register-confirm')), 'Ielts2026');
-    tester.testTextInput.hide();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     await binding.takeScreenshot('02-register');
     await tester.tap(find.byKey(const Key('register-submit')));
     await waitFor(tester, () => app.study.snapshot != null && !app.study.busy);
@@ -85,7 +86,8 @@ void main() {
     await tester.enterText(find.byKey(const Key('word-term')), 'resilient');
     await tester.enterText(find.byKey(const Key('word-translation')), 'устойчивый');
     await tester.enterText(find.byKey(const Key('word-example')), 'Children are resilient.');
-    tester.testTextInput.hide();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     await binding.takeScreenshot('05-word-form');
     await tester.scrollUntilVisible(find.byKey(const Key('word-save')), 200, scrollable: find.byType(Scrollable).last);
     await tester.tap(find.byKey(const Key('word-save')));
@@ -97,7 +99,8 @@ void main() {
     await tester.tap(find.text('resilient'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('word-translation')), 'жизнестойкий');
-    tester.testTextInput.hide();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.byKey(const Key('word-save')), 200, scrollable: find.byType(Scrollable).last);
     await tester.tap(find.byKey(const Key('word-save')));
     await waitFor(tester, () => app.words.words.single.translation == 'жизнестойкий');
@@ -136,7 +139,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('essay-text')));
     await tester.enterText(find.byKey(const Key('essay-text')), 'Mobile integration essay about learning.');
-    tester.testTextInput.hide();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('save-draft')));
     await tester.tap(find.byKey(const Key('save-draft')));
     await waitFor(tester, () => !app.study.busy, tries: 80);
@@ -159,26 +163,33 @@ void main() {
     await offline.auth.restore();
     expect(offline.auth.signedIn, isTrue);
     expect(offline.auth.offline, isTrue);
+    // Новое дерево виджетов, как при холодном старте приложения без сети.
+    await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(AcademyApp(auth: offline.auth, study: offline.study, words: offline.words));
-    await waitFor(tester, () => !offline.study.busy, tries: 40);
+    // HomeShell запускает загрузку асинхронно: ждём, пока попытка завершится сетевой ошибкой.
+    await waitFor(tester, () => offline.study.offline && !offline.study.busy, tries: 60);
     expect(offline.study.offline, isTrue);
     await binding.takeScreenshot('11-offline');
     offline.study.dispose();
     offline.words.dispose();
 
     // TC: выход — токен удаляется из защищённого хранилища и отзывается на сервере
+    await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(AcademyApp(auth: app.auth, study: app.study, words: app.words));
-    await tester.pumpAndSettle();
+    await waitFor(tester, () => !app.study.busy);
     await tester.tap(find.text('Профиль').last);
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.byKey(const Key('logout')), 200, scrollable: find.byType(Scrollable).last);
-    await tester.tap(find.byKey(const Key('logout')));
+    await tester.ensureVisible(find.byKey(const Key('logout')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('logout')));
+    await waitFor(tester, () => find.byKey(const Key('confirm-accept')).evaluate().isNotEmpty, tries: 20);
+    await binding.takeScreenshot('12-logout-confirmation');
     await tester.tap(find.byKey(const Key('confirm-accept')));
     await waitFor(tester, () => !app.auth.signedIn);
     expect(await const SecureTokenStorage().read(), isNull);
     expect(find.byKey(const Key('login-submit')), findsOneWidget);
-    await binding.takeScreenshot('12-logged-out');
+    await binding.takeScreenshot('13-logged-out');
     app.study.dispose();
     app.words.dispose();
   });

@@ -67,7 +67,7 @@ class DashboardScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 22),
-        heading('Мой словарь', 'Собирай слова для IELTS и отмечай выученные'),
+        heading('Личный словарь', 'Собирай слова для IELTS и отмечай выученные'),
         panel(
           ListTile(
             contentPadding: EdgeInsets.zero,
