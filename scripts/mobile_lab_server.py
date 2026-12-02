@@ -26,6 +26,7 @@ def make_app():
     os.environ['ACADEMY_ENV'] = 'development'
     os.environ['ACADEMY_SERVE_FRONTEND'] = '0'
     os.environ['ACADEMY_DATABASE_URL'] = 'sqlite:///' + target.as_posix()
+    os.environ['ACADEMY_LAB_DATABASE_URL'] = 'sqlite:///' + (target.parent / 'lab.db').as_posix()
     from app.database.db import make_engine
     from app.main import create_app
     from app.web import mount_frontend

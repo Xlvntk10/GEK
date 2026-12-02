@@ -1,7 +1,20 @@
 """Создание локальной БД и демонстрационных данных Academy AI."""
 from sqlmodel import Session, select
-from app.database.db import engine, init_db
-from app.database.models import Skill, Lesson, Exercise, Attempt
+from app.database.db import engine, init_db, init_lab_db
+from app.database.models import Skill, Lesson, Exercise, Attempt, StudyWord
+
+DEMO_WORDS = [
+    dict(term="resilient", translation="устойчивый, жизнестойкий", example="Children are remarkably resilient.",
+         skill="reading", level="B2", difficulty=4),
+    dict(term="commute", translation="ежедневная поездка на работу", example="My daily commute takes an hour.",
+         skill="listening", level="A2", difficulty=1, is_learned=True),
+    dict(term="furthermore", translation="кроме того", example="Furthermore, the data shows a clear trend.",
+         skill="writing", level="B1", difficulty=2),
+    dict(term="to be keen on", translation="увлекаться чем-либо", example="I'm really keen on photography.",
+         skill="speaking", level="B1", difficulty=2),
+    dict(term="meticulous", translation="тщательный, дотошный", example="She keeps meticulous notes.",
+         skill="writing", level="C1", difficulty=5),
+]
 
 
 def seed():
@@ -51,5 +64,18 @@ def seed():
         print("Готово: 4 навыка, 4 урока, 5 упражнений, 5 личных попыток.")
 
 
+def seed_words():
+    """Демо-данные общего словаря (lab.db): 5 слов, если словарь пуст."""
+    lab = init_lab_db()
+    with Session(lab) as session:
+        if session.exec(select(StudyWord).where(StudyWord.owner_id.is_(None))).first() is not None:
+            print("Демо-слова уже добавлены.")
+            return
+        session.add_all(StudyWord(**word) for word in DEMO_WORDS)
+        session.commit()
+        print(f"Готово: {len(DEMO_WORDS)} демо-слов в общем словаре.")
+
+
 if __name__ == "__main__":
     seed()
+    seed_words()

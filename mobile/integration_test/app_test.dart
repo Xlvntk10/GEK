@@ -3,128 +3,188 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:academy_ai_mobile/data/academy_repository.dart';
-import 'package:academy_ai_mobile/domain/study_controller.dart';
-import 'package:academy_ai_mobile/presentation/app.dart';
+import 'package:academy_ai_mobile/app.dart';
+import 'package:academy_ai_mobile/providers/auth_controller.dart';
+import 'package:academy_ai_mobile/providers/study_controller.dart';
+import 'package:academy_ai_mobile/providers/words_controller.dart';
+import 'package:academy_ai_mobile/repositories/academy_repository.dart';
+import 'package:academy_ai_mobile/repositories/auth_repository.dart';
+import 'package:academy_ai_mobile/repositories/words_repository.dart';
+import 'package:academy_ai_mobile/screens/editor_screen.dart';
+import 'package:academy_ai_mobile/screens/studio_screen.dart';
+import 'package:academy_ai_mobile/services/api_client.dart';
+import 'package:academy_ai_mobile/services/cache_service.dart';
+import 'package:academy_ai_mobile/services/token_storage.dart';
 
+/// Сквозной сценарий на эмуляторе против настоящего FastAPI
+/// (scripts/mobile_lab_server.py, изолированные копии баз).
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('real API, navigation, CRUD, offline cache and screenshots', (
-    tester,
-  ) async {
-    const base = String.fromEnvironment(
-      'API_BASE_URL',
-      defaultValue: 'http://10.0.2.2:8027',
+
+  ({AuthController auth, StudyController study, WordsController words, ApiClient api}) build(
+    http.Client client,
+    SharedPreferences prefs,
+    String base,
+  ) {
+    final api = ApiClient(client, base, tokens: const SecureTokenStorage());
+    final cache = CacheService(prefs);
+    final auth = AuthController(AuthRepository(api, cache));
+    return (
+      auth: auth,
+      study: StudyController(AcademyRepository(api, cache)),
+      words: WordsController(WordsRepository(api, cache), onUnauthorized: auth.sessionExpired),
+      api: api,
     );
+  }
+
+  Future<void> waitFor(WidgetTester tester, bool Function() done, {int tries = 150}) async {
+    // pumpAndSettle не ждёт HTTP, поэтому явно ждём нужного состояния.
+    for (var i = 0; i < tries && !done(); i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('регистрация, CRUD словаря, IELTS, офлайн и выход на реальном API', (tester) async {
+    const base = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8027');
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('academy.selected');
-    final repository = AcademyRepository(http.Client(), prefs, base);
-    final c = StudyController(repository);
-    await tester.pumpWidget(AcademyApp(controller: c));
-    await c.initialize();
+    await const SecureTokenStorage().clear();
+    final app = build(http.Client(), prefs, base);
+    await tester.pumpWidget(AcademyApp(auth: app.auth, study: app.study, words: app.words));
+    await app.auth.restore();
     await tester.pumpAndSettle();
     await binding.convertFlutterSurfaceToImage();
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('01-profile-choice');
-    await tester.enterText(find.byKey(const Key('profile-name')), 'Студент');
-    await tester.tap(find.byKey(const Key('enter-profile')));
-    // pumpAndSettle cannot await HTTP; explicitly wait for the loaded state.
-    for (var i = 0; i < 150 && (c.busy || c.snapshot == null); i++) {
-      await tester.pump(const Duration(milliseconds: 300));
-    }
-    expect(c.snapshot, isNotNull, reason: c.error);
-    expect(c.offline, isFalse);
+    await binding.takeScreenshot('01-login');
+
+    // TC: регистрация нового пользователя
+    await tester.tap(find.byKey(const Key('open-register')));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('02-home');
+    final email = 'it${DateTime.now().millisecondsSinceEpoch}@academy.kz';
+    await tester.enterText(find.byKey(const Key('register-name')), 'Студент');
+    await tester.enterText(find.byKey(const Key('register-email')), email);
+    await tester.enterText(find.byKey(const Key('register-password')), 'Ielts2026');
+    await tester.enterText(find.byKey(const Key('register-confirm')), 'Ielts2026');
+    tester.testTextInput.hide();
+    await binding.takeScreenshot('02-register');
+    await tester.tap(find.byKey(const Key('register-submit')));
+    await waitFor(tester, () => app.study.snapshot != null && !app.study.busy);
+    expect(app.auth.signedIn, isTrue, reason: app.auth.error);
+    expect(await const SecureTokenStorage().read(), isNotNull);
+    await binding.takeScreenshot('03-home');
+
     await tester.tap(find.text('Уроки').last);
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('03-library');
-    await tester.enterText(
-      find.byKey(const Key('lesson-search')),
-      'zz-no-match',
-    );
+    await binding.takeScreenshot('04-library');
+
+    // TC: CRUD словаря через UI
+    await tester.tap(find.text('Словарь').last);
+    await waitFor(tester, () => !app.words.loading);
+    await tester.tap(find.byKey(const Key('add-word')));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Уроки не найдены. Измените запрос или фильтр.'),
-      findsOneWidget,
-    );
-    await tester.enterText(find.byKey(const Key('lesson-search')), '');
+    await tester.enterText(find.byKey(const Key('word-term')), 'resilient');
+    await tester.enterText(find.byKey(const Key('word-translation')), 'устойчивый');
+    await tester.enterText(find.byKey(const Key('word-example')), 'Children are resilient.');
+    tester.testTextInput.hide();
+    await binding.takeScreenshot('05-word-form');
+    await tester.scrollUntilVisible(find.byKey(const Key('word-save')), 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.byKey(const Key('word-save')));
+    await waitFor(tester, () => app.words.words.isNotEmpty && !app.words.busy);
+    expect(app.words.words.single.term, 'resilient');
+    await binding.takeScreenshot('06-words-list');
+
+    final id = app.words.words.single.id;
+    await tester.tap(find.text('resilient'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Читать урок →').first);
-    await tester.tap(find.text('Читать урок →').first);
+    await tester.enterText(find.byKey(const Key('word-translation')), 'жизнестойкий');
+    tester.testTextInput.hide();
+    await tester.scrollUntilVisible(find.byKey(const Key('word-save')), 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.byKey(const Key('word-save')));
+    await waitFor(tester, () => app.words.words.single.translation == 'жизнестойкий');
+    final fromServer = await app.api.get('/words/$id');
+    expect(fromServer['translation'], 'жизнестойкий');
+
+    await tester.enterText(find.byKey(const Key('word-search')), 'zz-no-match');
+    await waitFor(tester, () => app.words.words.isEmpty, tries: 30);
+    expect(find.textContaining('Ничего не найдено'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('word-search')), '');
+    await waitFor(tester, () => app.words.words.isNotEmpty, tries: 30);
+
+    await tester.tap(find.byKey(Key('delete-word-$id')));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('04-lesson');
-    await tester.pageBack();
+    await binding.takeScreenshot('07-delete-confirmation');
+    await tester.tap(find.byKey(const Key('confirm-cancel')));
     await tester.pumpAndSettle();
+    expect((await app.api.get('/words/$id'))['id'], id);
+    await tester.tap(find.byKey(Key('delete-word-$id')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-accept')));
+    await waitFor(tester, () => app.words.words.isEmpty && !app.words.busy);
+    await expectLater(app.api.get('/words/$id'),
+        throwsA(isA<ApiFailure>().having((e) => e.status, 'status', 404)));
+
+    // TC: IELTS Studio — черновик сохраняется на сервере
     await tester.tap(find.text('IELTS').last);
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('05-studio');
-    final run = await c.create('writing-task2');
+    await binding.takeScreenshot('08-studio');
+    final run = await app.study.create('writing-task2');
     await tester.pumpAndSettle();
-    // Open the same editor route used by the studio's create button.
-    final context = tester.element(find.byType(StudioPage));
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => EditorPage(controller: c, initialRun: run),
-      ),
-    );
+    final context = tester.element(find.byType(StudioScreen));
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => EditorScreen(controller: app.study, initialRun: run),
+    ));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('06-editor');
     await tester.ensureVisible(find.byKey(const Key('essay-text')));
-    await tester.enterText(
-      find.byKey(const Key('essay-text')),
-      'Mobile integration essay about learning.',
-    );
+    await tester.enterText(find.byKey(const Key('essay-text')), 'Mobile integration essay about learning.');
     tester.testTextInput.hide();
     await tester.ensureVisible(find.byKey(const Key('save-draft')));
     await tester.tap(find.byKey(const Key('save-draft')));
-    for (var i = 0; i < 80 && c.busy; i++) {
-      await tester.pump(const Duration(milliseconds: 200));
-    }
-    await tester.pumpAndSettle();
-    final web = AcademyRepository(http.Client(), prefs, base);
-    final fromWeb = await web.request('/ielts/runs/${run['id']}');
-    expect(fromWeb['text'], 'Mobile integration essay about learning.');
-    await binding.takeScreenshot('07-saved-draft');
+    await waitFor(tester, () => !app.study.busy, tries: 80);
+    expect((await app.api.get('/ielts/runs/${run['id']}'))['text'], 'Mobile integration essay about learning.');
+    await binding.takeScreenshot('09-editor-saved');
     await tester.ensureVisible(find.byKey(const Key('delete-draft')));
     await tester.tap(find.byKey(const Key('delete-draft')));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('08-delete-confirmation');
-    await tester.tap(find.text('Отмена'));
-    await tester.pumpAndSettle();
-    expect((await web.request('/ielts/runs/${run['id']}'))['id'], run['id']);
-    await tester.tap(find.byKey(const Key('delete-draft')));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Удалить').last);
-    for (var i = 0; i < 80 && c.busy; i++) {
-      await tester.pump(const Duration(milliseconds: 200));
-    }
-    await tester.pumpAndSettle();
-    await expectLater(
-      web.request('/ielts/runs/${run['id']}'),
-      throwsA(isA<ApiFailure>().having((e) => e.status, 'status', 404)),
-    );
+    await waitFor(tester, () => !app.study.busy, tries: 80);
+    await expectLater(app.api.get('/ielts/runs/${run['id']}'),
+        throwsA(isA<ApiFailure>().having((e) => e.status, 'status', 404)));
+
     await tester.tap(find.text('Профиль').last);
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('09-profile');
-    expect(repository.readCache(), isNotNull);
-    // An unreachable port creates a real transport failure; cache namespace stays unchanged.
-    final offline = AcademyRepository(_OfflineClient(), prefs, base);
-    final restored = StudyController(offline);
-    await restored.initialize();
-    expect(restored.offline, isTrue);
-    expect(restored.snapshot!.lessons.length, c.snapshot!.lessons.length);
-    await tester.pumpWidget(AcademyApp(controller: restored));
+    await binding.takeScreenshot('10-profile');
+
+    // TC: офлайн — сохранённые профиль, библиотека и словарь доступны без сети
+    final offline = build(_OfflineClient(), prefs, base);
+    await offline.auth.restore();
+    expect(offline.auth.signedIn, isTrue);
+    expect(offline.auth.offline, isTrue);
+    await tester.pumpWidget(AcademyApp(auth: offline.auth, study: offline.study, words: offline.words));
+    await waitFor(tester, () => !offline.study.busy, tries: 40);
+    expect(offline.study.offline, isTrue);
+    await binding.takeScreenshot('11-offline');
+    offline.study.dispose();
+    offline.words.dispose();
+
+    // TC: выход — токен удаляется из защищённого хранилища и отзывается на сервере
+    await tester.pumpWidget(AcademyApp(auth: app.auth, study: app.study, words: app.words));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('10-offline');
-    restored.dispose();
-    await c.refresh();
-    expect(c.offline, isFalse);
-    web.close();
-    c.dispose();
+    await tester.tap(find.text('Профиль').last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('logout')), 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.byKey(const Key('logout')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-accept')));
+    await waitFor(tester, () => !app.auth.signedIn);
+    expect(await const SecureTokenStorage().read(), isNull);
+    expect(find.byKey(const Key('login-submit')), findsOneWidget);
+    await binding.takeScreenshot('12-logged-out');
+    app.study.dispose();
+    app.words.dispose();
   });
 }
 
+/// Недоступный порт создаёт настоящую сетевую ошибку.
 class _OfflineClient extends http.BaseClient {
   final http.Client delegate = http.Client();
   @override

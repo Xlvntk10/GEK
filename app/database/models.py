@@ -205,3 +205,61 @@ class OfflineReceipt(SQLModel, table=True):
     client_completed_at: datetime
     received_at: datetime
     result: dict = Field(sa_column=Column(JSON, nullable=False))
+
+
+# ---------------------------------------------------------------------------
+# Модуль «Мой словарь IELTS» и мобильные аккаунты (ЛР 3–5, 10).
+#
+# Эти таблицы живут в отдельной SQLite-базе lab.db со своим реестром метаданных.
+# Так основная база database.db, её цепочка миграций Alembic и облачный перенос
+# в PostgreSQL остаются нетронутыми.
+# ---------------------------------------------------------------------------
+from sqlalchemy.orm import registry as _registry  # noqa: E402
+
+SKILLS = ("listening", "reading", "writing", "speaking")
+LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
+
+
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
+class LabModel(SQLModel, registry=_registry()):
+    """Базовый класс таблиц lab.db (отдельные метаданные)."""
+
+
+class AppUser(LabModel, table=True):
+    """Пользователь мобильного приложения: вход по email и паролю."""
+    id: Optional[int] = Field(default=None, primary_key=True)
+    email: str = Field(index=True, unique=True, max_length=254)
+    name: str = Field(max_length=40)
+    password_hash: str
+    created_at: datetime = Field(default_factory=utc_now)
+    tokens: list["AuthToken"] = Relationship(back_populates="user", cascade_delete=True)
+    words: list["StudyWord"] = Relationship(back_populates="owner", cascade_delete=True)
+
+
+class AuthToken(LabModel, table=True):
+    """Bearer-токен. В базе хранится только SHA-256 хеш, сам токен знает лишь клиент."""
+    token_hash: str = Field(primary_key=True, max_length=64)
+    user_id: int = Field(foreign_key="appuser.id", index=True, ondelete="CASCADE")
+    created_at: datetime = Field(default_factory=utc_now)
+    expires_at: datetime
+    user: Optional[AppUser] = Relationship(back_populates="tokens")
+
+
+class StudyWord(LabModel, table=True):
+    """Слово из личного словаря. owner_id = NULL — общий демонстрационный словарь."""
+    __table_args__ = (UniqueConstraint("owner_id", "term", name="uq_owner_term"),)
+    id: Optional[int] = Field(default=None, primary_key=True)
+    owner_id: Optional[int] = Field(default=None, foreign_key="appuser.id", index=True, ondelete="CASCADE")
+    term: str = Field(index=True, max_length=80)
+    translation: str = Field(max_length=120)
+    example: str = Field(default="", max_length=300)
+    skill: str = Field(default="reading", index=True)
+    level: str = Field(default="B1", index=True)
+    difficulty: int = Field(default=3, ge=1, le=5)
+    is_learned: bool = False
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
+    owner: Optional[AppUser] = Relationship(back_populates="words")

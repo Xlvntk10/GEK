@@ -1,6 +1,7 @@
 """SQLite development and account-scoped PostgreSQL transactions."""
 from pathlib import Path
 import os
+from fastapi import Request
 from sqlalchemy import event, text
 from sqlalchemy.orm import Session as SASession
 from sqlmodel import SQLModel, create_engine
@@ -45,6 +46,28 @@ def begin_write(session):
 
 
 engine = make_engine()
+
+# Отдельная база модуля «Мой словарь» и мобильных аккаунтов (см. models.LabModel).
+LAB_DATABASE_URL = os.environ.get("ACADEMY_LAB_DATABASE_URL") or f"sqlite:///{(ROOT / 'lab.db').as_posix()}"
+lab_engine = make_engine(LAB_DATABASE_URL)
+
+
+def init_lab_db(target=None):
+    """Создаёт таблицы lab.db, если их ещё нет (CREATE TABLE IF NOT EXISTS)."""
+    from app.database.models import LabModel
+    target = target if target is not None else lab_engine
+    if not getattr(target, "_academy_lab_ready", False):
+        LabModel.metadata.create_all(target)
+        target._academy_lab_ready = True
+    return target
+
+
+def get_lab_session(request: Request):
+    """Зависимость FastAPI: одна сессия lab.db на запрос, закрывается автоматически."""
+    from sqlmodel import Session
+    target = init_lab_db(request.app.state.lab_engine)
+    with Session(target) as session:
+        yield session
 
 
 def init_db():

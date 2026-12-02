@@ -1,49 +1,36 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
-import '../data/academy_repository.dart';
-import 'models.dart';
+import '../models/models.dart';
+import '../repositories/academy_repository.dart';
+import '../services/api_client.dart';
+import '../utils/validators.dart';
 
+/// Учебная библиотека и IELTS Studio: загрузка, офлайн-кеш, черновики.
 class StudyController extends ChangeNotifier {
   final AcademyRepository repository;
   StudySnapshot? snapshot;
   bool busy = false;
   bool offline = false;
+  bool active = false;
   String? error;
   String? storageWarning;
-  bool selected = false;
-  String name = '';
   Timer? _timer;
   bool _disposed = false;
   StudyController(this.repository);
 
-  Future<void> initialize() async {
-    name = repository.prefs.getString('academy.name') ?? '';
-    selected = repository.prefs.getBool('academy.selected') ?? false;
+  /// Вызывается после входа: показывает кеш сразу, затем обновляет с сервера.
+  Future<void> start() async {
+    active = true;
     snapshot = repository.readCache();
-    if (selected) await refresh();
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (selected && !busy) unawaited(refresh());
+    _timer ??= Timer.periodic(const Duration(seconds: 30), (_) {
+      if (active && !busy) unawaited(refresh());
     });
-  }
-
-  Future<void> select(String value) async {
-    final validation = Validation.name(value);
-    if (validation != null) throw ApiFailure(validation, 422);
-    name = value.trim();
-    if (!await repository.prefs.setString('academy.name', name) ||
-        !await repository.prefs.setBool('academy.selected', true)) {
-      throw const ApiFailure(
-        'Не удалось сохранить профиль на устройстве.',
-        500,
-      );
-    }
-    selected = true;
     await refresh();
   }
 
   Future<void> refresh() async {
-    if (busy || _disposed) return;
+    if (busy || _disposed || !active) return;
     busy = true;
     error = null;
     _notify();
@@ -54,11 +41,9 @@ class StudyController extends ChangeNotifier {
     } on ApiFailure catch (e) {
       error = e.message;
       offline = e.network;
-      if (e.status == 401 || e.status == 403) {
-        selected = false;
+      if (e.status == 403) {
         snapshot = null;
-        await repository.prefs.remove(repository.cacheKey);
-        await repository.prefs.setBool('academy.selected', false);
+        await repository.clearCache();
       }
     } catch (_) {
       error = 'Не удалось прочитать данные. Повторите загрузку.';
@@ -97,19 +82,17 @@ class StudyController extends ChangeNotifier {
   }
 
   Future<Json> create(String testId) => _write(() async {
-    // Keep the same UUID after an ambiguous timeout, including after restart.
+    // Тот же UUID после неоднозначного тайм-аута, даже после перезапуска.
     final key = '${repository.cacheKey}.pending.$testId';
-    final requestId = repository.prefs.getString(key) ?? const Uuid().v4();
-    if (!await repository.prefs.setString(key, requestId)) {
-      throw const ApiFailure(
-        'Не удалось сохранить идентификатор операции.',
-        500,
-      );
+    final prefs = repository.cache.prefs;
+    final requestId = prefs.getString(key) ?? const Uuid().v4();
+    if (!await prefs.setString(key, requestId)) {
+      throw const ApiFailure('Не удалось сохранить идентификатор операции.', 500);
     }
     final run = await repository.createRun(testId, requestId);
     _replaceRun(run);
     await _persist();
-    await repository.prefs.remove(key);
+    await prefs.remove(key);
     return run;
   });
 
@@ -141,9 +124,12 @@ class StudyController extends ChangeNotifier {
     snapshot!.runs.insert(0, run);
   }
 
-  Future<void> signOut() async {
-    selected = false;
-    await repository.prefs.setBool('academy.selected', false);
+  /// Выход: останавливаем обновления. Кеш библиотеки общий для устройства.
+  void stop() {
+    active = false;
+    _timer?.cancel();
+    _timer = null;
+    error = null;
     _notify();
   }
 
@@ -155,7 +141,6 @@ class StudyController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _timer?.cancel();
-    repository.close();
     super.dispose();
   }
 }

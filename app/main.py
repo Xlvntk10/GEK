@@ -18,11 +18,24 @@ from app.routers.vocabulary import router as vocabulary_router
 from app.routers.ielts import router as ielts_router
 from app.routers.offline import router as offline_router
 from app.routers.widgets import router as widgets_router
+from app.routers.words import router as words_router
+from app.routers.mobile_auth import router as mobile_auth_router
+from app.database.db import lab_engine as default_lab_engine
+
+# Модуль «Мой словарь» и мобильные аккаунты используют собственный Bearer-токен,
+# поэтому cookie-проверка веб-аккаунтов Supabase к этим путям не применяется.
+LAB_PATHS = ("/api/words", "/api/mobile/")
 
 
-def create_app(database_engine=None, accounts=None):
-    application = FastAPI(title="Academy AI", version="2.0.0")
+def lab_api_enabled():
+    return os.environ.get("ACADEMY_ENV") != "production" or os.environ.get("ACADEMY_LAB_API") == "1"
+
+
+def create_app(database_engine=None, accounts=None, lab_engine=None):
+    application = FastAPI(title="Academy AI", version="2.0.0",
+        description="IELTS-платформа: уроки, IELTS Studio, планировщик и CRUD «Мой словарь» (/api/words).")
     application.state.engine = database_engine if database_engine is not None else engine
+    application.state.lab_engine = lab_engine if lab_engine is not None else default_lab_engine
     cloud = application.state.engine.dialect.name == "postgresql"
     if os.environ.get("ACADEMY_ENV") == "production":
         if not cloud:
@@ -47,13 +60,16 @@ def create_app(database_engine=None, accounts=None):
     application.include_router(ielts_router)
     application.include_router(offline_router)
     application.include_router(widgets_router)
+    if lab_api_enabled():
+        application.include_router(words_router)
+        application.include_router(mobile_auth_router)
 
     @application.middleware("http")
     async def private_api_responses(request, call_next):
         manager = application.state.accounts
         tenant_engine = None
         try:
-            if manager and request.url.path.startswith("/api/"):
+            if manager and request.url.path.startswith("/api/") and not request.url.path.startswith(LAB_PATHS):
                 if request.method not in {"GET", "HEAD", "OPTIONS"}:
                     if request.headers.get("origin") != manager.config.origin or request.headers.get("x-academy-request") != "1":
                         raise HTTPException(403, "Запрос должен исходить из Academy AI")

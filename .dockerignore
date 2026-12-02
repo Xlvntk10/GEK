@@ -18,3 +18,13 @@ frontend/dist
 **/*.sqlite3
 **/*.dump
 **/*.log
+
+# Не копировать в образы тяжёлые и локальные каталоги
+.tools
+mobile
+work
+docs
+.local-study
+*.apk
+.idea
+.pytest_cache
