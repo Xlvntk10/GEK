@@ -143,7 +143,7 @@ class _StudioScreenState extends State<StudioScreen> {
               run['submitted_at'] == null
                   ? Icons.edit_outlined
                   : Icons.task_alt,
-              color: academyGreen,
+              color: academyAccent,
             ),
             title: Text(run['title']),
             subtitle: Text(

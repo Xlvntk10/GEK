@@ -10,16 +10,22 @@ class AuthRepository {
 
   String get _userKey => 'academy.user.${Uri.encodeComponent(api.baseUrl)}';
 
-  Future<AppUser> register(String name, String email, String password) =>
-      _signIn('/mobile/auth/register', {
-        'name': name.trim(),
-        'email': email.trim().toLowerCase(),
-        'password': password,
-      });
+  Future<AppUser> register(
+    String name,
+    String email,
+    String password, {
+    String username = '',
+  }) => _signIn('/mobile/auth/register', {
+    'name': name.trim(),
+    'email': email.trim().toLowerCase(),
+    if (username.trim().isNotEmpty) 'username': username.trim().toLowerCase(),
+    'password': password,
+  });
 
-  Future<AppUser> login(String email, String password) =>
+  /// Вход по логину или email (поле login на сервере).
+  Future<AppUser> login(String login, String password) =>
       _signIn('/mobile/auth/login', {
-        'email': email.trim().toLowerCase(),
+        'login': login.trim().toLowerCase(),
         'password': password,
       });
 

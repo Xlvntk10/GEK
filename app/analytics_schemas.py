@@ -1,3 +1,4 @@
+from typing import Optional
 from datetime import date
 from pydantic import BaseModel
 
@@ -54,7 +55,46 @@ class WeeklyReport(BaseModel):
     python_minutes: int
 
 
+class CourseProgress(BaseModel):
+    completed: int
+    available: int
+    remaining: int
+    percent: float
+
+
+class AnswerStats(BaseModel):
+    answers: int
+    correct: int
+    incorrect: int
+    correct_percent: Optional[float]
+    incorrect_percent: Optional[float]
+
+
+class VocabularyStats(BaseModel):
+    total: int
+    in_review: int
+    learned: int
+    remaining: int
+    learned_percent: float
+    review_accuracy: Optional[float]
+    reviews: int
+
+
+class TaskSuccess(BaseModel):
+    completed: int
+    overdue: int
+    success_percent: Optional[float]
+
+
+class LearningCalculations(BaseModel):
+    course_progress: CourseProgress
+    answers: AnswerStats
+    vocabulary: VocabularyStats
+    tasks: TaskSuccess
+
+
 class Dashboard(BaseModel):
+    learning: LearningCalculations
     today: date
     timezone: str
     total_xp: int

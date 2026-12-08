@@ -2,7 +2,7 @@
 from pathlib import Path
 import os
 from fastapi import Request
-from sqlalchemy import event, text
+from sqlalchemy import event, make_url, text
 from sqlalchemy.orm import Session as SASession
 from sqlmodel import SQLModel, create_engine
 
@@ -23,7 +23,13 @@ def make_engine(url=DATABASE_URL):
     if url.startswith("postgresql+"):
         return create_engine(url, pool_pre_ping=True, pool_size=3, max_overflow=2, hide_parameters=True,
                              connect_args={"prepare_threshold": None, "connect_timeout": 15})
-    result = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
+    # ЛР 8, нагрузочный тест: пул по умолчанию (5 + 10) меньше пула потоков FastAPI (40).
+    # При 100 пользователях потоки ждали соединение 30 с → TimeoutError → 500 и зависание.
+    # Пул 20 + 30 покрывает все потоки; SQLite-соединение дешёвое (локальный файл).
+    # In-memory SQLite (sqlite://) использует SingletonThreadPool без этих параметров.
+    in_memory = make_url(url).database in (None, "", ":memory:")
+    pool = {} if in_memory else {"pool_size": 20, "max_overflow": 30, "pool_timeout": 10}
+    result = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30}, **pool)
     event.listen(result, "connect", enable_foreign_keys)
     return result
 
@@ -58,8 +64,31 @@ def init_lab_db(target=None):
     target = target if target is not None else lab_engine
     if not getattr(target, "_academy_lab_ready", False):
         LabModel.metadata.create_all(target)
+        upgrade_lab_db(target)
         target._academy_lab_ready = True
     return target
+
+
+# Колонки, добавленные к appuser после первой версии lab.db (роли и логин).
+# create_all не меняет существующие таблицы, поэтому старая база дополняется здесь.
+_APPUSER_COLUMNS = {
+    "username": "VARCHAR(32)",
+    "role": "VARCHAR(16) NOT NULL DEFAULT 'user'",
+    "is_active": "BOOLEAN NOT NULL DEFAULT 1",
+    "last_login_at": "DATETIME",
+}
+
+
+def upgrade_lab_db(target):
+    from sqlalchemy import inspect
+    existing = {column["name"] for column in inspect(target).get_columns("appuser")}
+    missing = [name for name in _APPUSER_COLUMNS if name not in existing]
+    if not missing:
+        return
+    with target.begin() as connection:
+        for name in missing:  # имена и типы — константы из _APPUSER_COLUMNS, не ввод пользователя
+            connection.execute(text(f"ALTER TABLE appuser ADD COLUMN {name} {_APPUSER_COLUMNS[name]}"))  # nosec B608
+        connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_appuser_username ON appuser (username)"))
 
 
 def get_lab_session(request: Request):

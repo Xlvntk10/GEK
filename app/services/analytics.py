@@ -4,7 +4,8 @@ Practice grants at most 10 XP per subject/local day, even after plan rebuilds.
 from collections import defaultdict
 from datetime import timedelta
 from sqlmodel import select
-from app.database.models import Attempt, LessonContent, LessonMeta, LessonRun, RunAnswer, StudyTask, VocabularyReview, IeltsRun
+from app.database.models import Attempt, LessonContent, LessonMeta, LessonRun, RunAnswer, StudyTask, VocabularyCard, VocabularyProgress, VocabularyReview, IeltsRun
+from app.services import learning_stats
 from app.services import clock
 from app.services.planner import monday, settings
 
@@ -120,7 +121,19 @@ def dashboard(session):
     weekly = {key: sum(row[key] for row in week_rows) for key in ("minutes", "answers", "correct_answers", "completed_runs")}
     answers = sum(s["answers"] for s in subjects.values())
     correct = sum(s["correct_answers"] for s in subjects.values())
-    return dict(today=today, timezone="Asia/Almaty", total_xp=total_xp, lesson_xp=lesson_xp, practice_xp=practice_xp,
+    available = sum(s["available_lessons"] for s in subjects.values())
+    overdue = len(session.exec(select(StudyTask.id).where(StudyTask.status == "pending", StudyTask.scheduled_date < today)).all())
+    reviews = session.exec(select(VocabularyReview.is_correct)).all()
+    learning = dict(  # автоматические расчёты (CALCULATIONS.md) — только из сохранённых данных
+        course_progress=dict(completed=len(best), available=available, remaining=max(0, available - len(best)),
+                             percent=learning_stats.percent(len(best), available) or 0.0),
+        answers=learning_stats.answer_stats(correct, answers),
+        vocabulary=learning_stats.srs_stats(len(session.exec(select(VocabularyCard.id)).all()),
+                                            list(session.exec(select(VocabularyProgress.box)).all()),
+                                            len(reviews), sum(1 for r in reviews if r)),
+        tasks=learning_stats.task_success(sum(1 for t in tasks if t.completed_at and clock.local_day(t.completed_at) <= today), overdue),
+    )
+    return dict(today=today, timezone="Asia/Almaty", total_xp=total_xp, learning=learning, lesson_xp=lesson_xp, practice_xp=practice_xp,
         level=level, level_title="Первый шаг" if level < 3 else "Исследователь" if level < 6 else "Уверенный ученик",
         xp_in_level=total_xp % 100, xp_to_next_level=100-total_xp % 100,
         current_streak=current, longest_streak=longest, completed_lessons=len(best), completed_runs=len(completed),

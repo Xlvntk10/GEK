@@ -183,7 +183,7 @@ class _WordsScreenState extends State<WordsScreen> {
                   panel(
                     Column(
                       children: [
-                        const Icon(Icons.menu_book_outlined, size: 40, color: academyGreen),
+                        const Icon(Icons.menu_book_outlined, size: 40, color: academyAccent),
                         const SizedBox(height: 8),
                         Text(
                           c.query.isDefault

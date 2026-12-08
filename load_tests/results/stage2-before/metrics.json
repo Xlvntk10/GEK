@@ -1,0 +1,395 @@
+{
+  "label": "stage2-before",
+  "environment": {
+    "python": "3.13.15",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "logical_cpus": 12,
+    "ram_gb": 15.7,
+    "started": "2026-12-09 00:10:34",
+    "server": "uvicorn, 1 процесс, SQLite",
+    "git_commit": "d08a812"
+  },
+  "results": [
+    {
+      "scenario": "u050",
+      "users": 50,
+      "duration": "3m",
+      "requests": 8886,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 49.55,
+      "avg_ms": 12.2,
+      "median_ms": 7.0,
+      "p95_ms": 32.0,
+      "p99_ms": 82.0,
+      "max_ms": 1016.3,
+      "cpu_avg_pct": 24.1,
+      "cpu_max_pct": 108.6,
+      "cpu_system_avg_pct": 27.1,
+      "ram_avg_mb": 110.4,
+      "ram_max_mb": 111.0,
+      "db": {
+        "pool_limit": 100,
+        "checked_out_avg": 0.5,
+        "checked_out_max": 11,
+        "pool_timeouts": 0,
+        "database_locked": 0,
+        "server_errors_in_log": 0,
+        "poll_failures": 0,
+        "poll_avg_ms": 2.1
+      },
+      "endpoints": [
+        {
+          "name": "DELETE /words/{id}",
+          "method": "DELETE",
+          "requests": 515,
+          "failures": 0,
+          "avg_ms": 14.1,
+          "p95_ms": 37.0
+        },
+        {
+          "name": "GET /auth/me",
+          "method": "GET",
+          "requests": 552,
+          "failures": 0,
+          "avg_ms": 6.2,
+          "p95_ms": 18.0
+        },
+        {
+          "name": "GET /words",
+          "method": "GET",
+          "requests": 2870,
+          "failures": 0,
+          "avg_ms": 8.0,
+          "p95_ms": 22.0
+        },
+        {
+          "name": "GET /words/{id}",
+          "method": "GET",
+          "requests": 1224,
+          "failures": 0,
+          "avg_ms": 6.8,
+          "p95_ms": 19.0
+        },
+        {
+          "name": "GET /words?search&filter&sort",
+          "method": "GET",
+          "requests": 1783,
+          "failures": 0,
+          "avg_ms": 8.4,
+          "p95_ms": 22.0
+        },
+        {
+          "name": "PATCH /words/{id}",
+          "method": "PATCH",
+          "requests": 574,
+          "failures": 0,
+          "avg_ms": 15.6,
+          "p95_ms": 36.0
+        },
+        {
+          "name": "POST /auth/register",
+          "method": "POST",
+          "requests": 50,
+          "failures": 0,
+          "avg_ms": 383.5,
+          "p95_ms": 870.0
+        },
+        {
+          "name": "POST /words",
+          "method": "POST",
+          "requests": 1318,
+          "failures": 0,
+          "avg_ms": 17.4,
+          "p95_ms": 44.0
+        }
+      ]
+    },
+    {
+      "scenario": "u100",
+      "users": 100,
+      "duration": "3m",
+      "requests": 17495,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 97.56,
+      "avg_ms": 30.4,
+      "median_ms": 10.0,
+      "p95_ms": 81.0,
+      "p99_ms": 200.0,
+      "max_ms": 7747.3,
+      "cpu_avg_pct": 49.8,
+      "cpu_max_pct": 212.8,
+      "cpu_system_avg_pct": 28.6,
+      "ram_avg_mb": 119.9,
+      "ram_max_mb": 206.7,
+      "db": {
+        "pool_limit": 100,
+        "checked_out_avg": 2.5,
+        "checked_out_max": 49,
+        "pool_timeouts": 0,
+        "database_locked": 0,
+        "server_errors_in_log": 0,
+        "poll_failures": 0,
+        "poll_avg_ms": 3.1
+      },
+      "endpoints": [
+        {
+          "name": "DELETE /words/{id}",
+          "method": "DELETE",
+          "requests": 1023,
+          "failures": 0,
+          "avg_ms": 27.2,
+          "p95_ms": 90.0
+        },
+        {
+          "name": "GET /auth/me",
+          "method": "GET",
+          "requests": 1141,
+          "failures": 0,
+          "avg_ms": 11.8,
+          "p95_ms": 39.0
+        },
+        {
+          "name": "GET /words",
+          "method": "GET",
+          "requests": 5755,
+          "failures": 0,
+          "avg_ms": 17.8,
+          "p95_ms": 68.0
+        },
+        {
+          "name": "GET /words/{id}",
+          "method": "GET",
+          "requests": 2287,
+          "failures": 0,
+          "avg_ms": 15.0,
+          "p95_ms": 63.0
+        },
+        {
+          "name": "GET /words?search&filter&sort",
+          "method": "GET",
+          "requests": 3468,
+          "failures": 0,
+          "avg_ms": 17.1,
+          "p95_ms": 65.0
+        },
+        {
+          "name": "PATCH /words/{id}",
+          "method": "PATCH",
+          "requests": 1177,
+          "failures": 0,
+          "avg_ms": 32.5,
+          "p95_ms": 98.0
+        },
+        {
+          "name": "POST /auth/register",
+          "method": "POST",
+          "requests": 100,
+          "failures": 0,
+          "avg_ms": 1381.9,
+          "p95_ms": 5400.0
+        },
+        {
+          "name": "POST /words",
+          "method": "POST",
+          "requests": 2544,
+          "failures": 0,
+          "avg_ms": 46.6,
+          "p95_ms": 130.0
+        }
+      ]
+    },
+    {
+      "scenario": "u125",
+      "users": 125,
+      "duration": "3m",
+      "requests": 20078,
+      "failures": 16,
+      "error_rate_pct": 0.08,
+      "rps": 111.93,
+      "avg_ms": 123.8,
+      "median_ms": 13.0,
+      "p95_ms": 130.0,
+      "p99_ms": 1800.0,
+      "max_ms": 11948.0,
+      "cpu_avg_pct": 63.9,
+      "cpu_max_pct": 234.5,
+      "cpu_system_avg_pct": 25.6,
+      "ram_avg_mb": 128.3,
+      "ram_max_mb": 153.3,
+      "db": {
+        "pool_limit": 100,
+        "checked_out_avg": 5.3,
+        "checked_out_max": 50,
+        "pool_timeouts": 15,
+        "database_locked": 0,
+        "server_errors_in_log": 15,
+        "poll_failures": 3,
+        "poll_avg_ms": 13.1
+      },
+      "endpoints": [
+        {
+          "name": "DELETE /words/{id}",
+          "method": "DELETE",
+          "requests": 1180,
+          "failures": 0,
+          "avg_ms": 55.0,
+          "p95_ms": 140.0
+        },
+        {
+          "name": "GET /auth/me",
+          "method": "GET",
+          "requests": 1287,
+          "failures": 4,
+          "avg_ms": 80.7,
+          "p95_ms": 62.0
+        },
+        {
+          "name": "GET /words",
+          "method": "GET",
+          "requests": 6619,
+          "failures": 5,
+          "avg_ms": 76.4,
+          "p95_ms": 95.0
+        },
+        {
+          "name": "GET /words/{id}",
+          "method": "GET",
+          "requests": 2620,
+          "failures": 2,
+          "avg_ms": 51.4,
+          "p95_ms": 74.0
+        },
+        {
+          "name": "GET /words?search&filter&sort",
+          "method": "GET",
+          "requests": 3984,
+          "failures": 0,
+          "avg_ms": 60.8,
+          "p95_ms": 98.0
+        },
+        {
+          "name": "PATCH /words/{id}",
+          "method": "PATCH",
+          "requests": 1231,
+          "failures": 1,
+          "avg_ms": 80.9,
+          "p95_ms": 140.0
+        },
+        {
+          "name": "POST /auth/register",
+          "method": "POST",
+          "requests": 125,
+          "failures": 0,
+          "avg_ms": 1493.2,
+          "p95_ms": 5300.0
+        },
+        {
+          "name": "POST /words",
+          "method": "POST",
+          "requests": 3032,
+          "failures": 4,
+          "avg_ms": 378.5,
+          "p95_ms": 1500.0
+        }
+      ]
+    },
+    {
+      "scenario": "u150",
+      "users": 150,
+      "duration": "3m",
+      "requests": 15355,
+      "failures": 332,
+      "error_rate_pct": 2.16,
+      "rps": 85.55,
+      "avg_ms": 757.1,
+      "median_ms": 26.0,
+      "p95_ms": 440.0,
+      "p99_ms": 21000.0,
+      "max_ms": 30915.1,
+      "cpu_avg_pct": 62.3,
+      "cpu_max_pct": 239.1,
+      "cpu_system_avg_pct": 22.7,
+      "ram_avg_mb": 139.7,
+      "ram_max_mb": 147.9,
+      "db": {
+        "pool_limit": 100,
+        "checked_out_avg": 9.9,
+        "checked_out_max": 50,
+        "pool_timeouts": 145,
+        "database_locked": 0,
+        "server_errors_in_log": 145,
+        "poll_failures": 21,
+        "poll_avg_ms": 24.4
+      },
+      "endpoints": [
+        {
+          "name": "DELETE /words/{id}",
+          "method": "DELETE",
+          "requests": 774,
+          "failures": 0,
+          "avg_ms": 89.7,
+          "p95_ms": 250.0
+        },
+        {
+          "name": "GET /auth/me",
+          "method": "GET",
+          "requests": 1011,
+          "failures": 163,
+          "avg_ms": 271.4,
+          "p95_ms": 73.0
+        },
+        {
+          "name": "GET /words",
+          "method": "GET",
+          "requests": 5029,
+          "failures": 31,
+          "avg_ms": 321.6,
+          "p95_ms": 120.0
+        },
+        {
+          "name": "GET /words/{id}",
+          "method": "GET",
+          "requests": 2011,
+          "failures": 12,
+          "avg_ms": 329.9,
+          "p95_ms": 100.0
+        },
+        {
+          "name": "GET /words?search&filter&sort",
+          "method": "GET",
+          "requests": 2888,
+          "failures": 18,
+          "avg_ms": 336.2,
+          "p95_ms": 130.0
+        },
+        {
+          "name": "PATCH /words/{id}",
+          "method": "PATCH",
+          "requests": 983,
+          "failures": 3,
+          "avg_ms": 399.9,
+          "p95_ms": 380.0
+        },
+        {
+          "name": "POST /auth/register",
+          "method": "POST",
+          "requests": 150,
+          "failures": 24,
+          "avg_ms": 9849.7,
+          "p95_ms": 30000.0
+        },
+        {
+          "name": "POST /words",
+          "method": "POST",
+          "requests": 2509,
+          "failures": 81,
+          "avg_ms": 2455.0,
+          "p95_ms": 21000.0
+        }
+      ]
+    }
+  ]
+}

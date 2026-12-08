@@ -32,11 +32,17 @@ class AuthController extends ChangeNotifier {
     _notify();
   }
 
-  Future<bool> login(String email, String password) =>
-      _run(() => repository.login(email, password));
+  Future<bool> login(String login, String password) =>
+      _run(() => repository.login(login, password));
 
-  Future<bool> register(String name, String email, String password) =>
-      _run(() => repository.register(name, email, password));
+  Future<bool> register(
+    String name,
+    String email,
+    String password, {
+    String username = '',
+  }) => _run(
+    () => repository.register(name, email, password, username: username),
+  );
 
   Future<bool> _run(Future<AppUser> Function() action) async {
     if (busy) return false;

@@ -62,9 +62,21 @@
 | Критерий | Статус | Файл | Как проверить | Что показать |
 |---|---|---|---|---|
 | ≥ 2–3 автотеста API (2) | ✅ | `tests/test_api.py` (24 теста) | `pytest` | 197 passed, 62 skipped (облачные PostgreSQL-тесты без внешней среды) |
-| README по шаблону, схема ИС (3) | ✅ ⚠️ | `README.md` | — | курс, автор, ER, стек, запуск, тесты. ⚠️ Впишите группу и ФИО |
+| README по шаблону, схема ИС (3) | ✅ | `README.md` | — | курс, автор (ИС-24 А-4, Кусымбаев А. Т.), ER, стек, запуск, тесты |
 | Стабильный запуск в Docker (2) | ✅ | — | `docker-compose down; docker-compose up --build` | CRUD через UI |
 | Ответы на вопросы (3) | ✅ | `docs/DEFENSE.md` | — | таблица вопросов |
+
+## ЛР 8. Интеграционное, нагрузочное, безопасностное тестирование, CI/CD
+
+Полная таблица требований — [LAB_REQUIREMENTS.md](../LAB_REQUIREMENTS.md) (97 %).
+
+| Критерий | Статус | Файл | Как проверить |
+|---|---|---|---|
+| Архитектура и ошибки компонентов | ✅ | `ARCHITECTURE.md`, `docs/diagrams/architecture.png` | — |
+| Интеграционные тесты API, БД, Rollback | ✅ | `tests/lab8/` | `pytest tests/lab8 -v` (58 passed) |
+| Нагрузка 5/20/50/100 VU, CPU/RAM, графики, оптимизация | ✅ | `LOAD_TEST_REPORT.md`, `load_tests/` | `python -m load_tests.run_load_tests` |
+| Безопасность, статический анализ | ✅ | `SECURITY_REPORT.md`, `test-results/static/` | `ruff check .`, `bandit -r app` |
+| GitHub Actions | ✅ ⚠️ | `.github/workflows/ci.yml`, `CI_CD.md` | локально `python -m scripts.ci_local`; ⚠️ на GitHub запустится после push |
 
 ## ЛР 9. Проектирование мобильного клиента
 

@@ -1,0 +1,9 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,GET /words/{id},HTTPError('500 Server Error: Internal Server Error for url: GET /words/{id}'),1,2026-12-08T19:21:20Z,2026-12-08T19:21:20Z
+GET,GET /words,HTTPError('500 Server Error: Internal Server Error for url: GET /words'),1,2026-12-08T19:21:19Z,2026-12-08T19:21:19Z
+POST,POST /auth/register,HTTPError('500 Server Error: Internal Server Error for url: POST /auth/register'),10,2026-12-08T19:21:19Z,2026-12-08T19:21:19Z
+GET,GET /words?search&filter&sort,HTTPError('500 Server Error: Internal Server Error for url: GET /words?search&filter&sort'),2,2026-12-08T19:21:19Z,2026-12-08T19:21:32Z
+GET,GET /words?search&filter&sort,"ConnectionResetError(10054, 'Удаленный хост принудительно разорвал существующее подключение', None, 10054, None)",1,2026-12-08T19:21:20Z,2026-12-08T19:21:20Z
+POST,POST /words,CatchResponseError('status 500'),4,2026-12-08T19:21:19Z,2026-12-08T19:21:32Z
+GET,GET /auth/me,HTTPError('401 Client Error: Unauthorized for url: GET /auth/me'),86,2026-12-08T19:21:36Z,2026-12-08T19:24:03Z
+POST,POST /words,CatchResponseError('status 0'),1,2026-12-08T19:21:19Z,2026-12-08T19:21:19Z

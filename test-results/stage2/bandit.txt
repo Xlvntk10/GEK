@@ -1,0 +1,6 @@
+[tester]	WARNING	nosec encountered (B608), but no failed test on file app\database\db.py:90
+[tester]	WARNING	nosec encountered (B608), but no failed test on file app\database\db.py:90
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app\services\mobile_auth.py:64
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app\services\mobile_auth.py:64
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app\services\mobile_auth.py:64
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app\services\mobile_auth.py:64

@@ -7,6 +7,7 @@
 from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
+import logging
 import secrets
 import threading
 import time
@@ -18,6 +19,7 @@ from sqlmodel import Session, delete, select
 from app.database.db import get_lab_session
 from app.database.models import AppUser, AuthToken
 
+logger = logging.getLogger("academy.auth")
 TOKEN_DAYS = 30
 _SCRYPT = dict(n=2 ** 14, r=8, p=1, dklen=32)
 _failures: dict[str, list[float]] = {}
@@ -58,11 +60,22 @@ def issue_token(session: Session, user: AppUser) -> dict:
     session.exec(delete(AuthToken).where(AuthToken.expires_at < now))
     session.add(AuthToken(token_hash=token_digest(token), user_id=user.id, created_at=now, expires_at=expires))
     session.commit()
-    return {"access_token": token, "token_type": "bearer", "expires_at": expires, "user": public_user(user)}
+    # "bearer" — тип токена по RFC 6750, а не пароль (ложное срабатывание bandit B105).
+    return {"access_token": token, "token_type": "bearer", "expires_at": expires, "user": public_user(user)}  # nosec B105
+
+
+def mask_email(email: str) -> str:
+    """В журнал попадает только маска адреса: s***@academy.kz. Пароли и токены не логируются никогда."""
+    name, _, domain = str(email).partition("@")
+    return f"{name[:1]}***@{domain}" if domain else "***"
+
+
+def audit(event: str, email: str):
+    logger.info("auth %s user=%s", event, mask_email(email))
 
 
 def public_user(user: AppUser) -> dict:
-    return {"id": user.id, "email": user.email, "name": user.name}
+    return {"id": user.id, "username": user.username, "email": user.email, "name": user.name, "role": user.role}
 
 
 def check_rate_limit(email: str):
@@ -106,7 +119,18 @@ def optional_user(request: Request, session: Session = Depends(get_lab_session))
     token = bearer_token(request)
     if token is None:
         return None
-    return session.get(AppUser, resolve_token(session, token).user_id)
+    try:
+        user = session.get(AppUser, resolve_token(session, token).user_id)
+        if user is not None:
+            session.expunge(user)  # поля уже загружены и остаются доступны без соединения
+    finally:
+        # Нагрузочный тест 150 VU (BUG15): зависимость выполняется в отдельном потоке, и
+        # открытое здесь соединение удерживалось, пока сам обработчик ждал свободный поток.
+        # Возвращаем соединение в пул сразу после проверки токена.
+        session.rollback()
+    if user is None or not user.is_active:
+        raise HTTPException(401, "Аккаунт заблокирован или удалён. Войдите снова.", headers={"WWW-Authenticate": "Bearer"})
+    return user
 
 
 def required_user(user: Optional[AppUser] = Depends(optional_user)) -> AppUser:
@@ -115,5 +139,25 @@ def required_user(user: Optional[AppUser] = Depends(optional_user)) -> AppUser:
     return user
 
 
+def required_admin(user: AppUser = Depends(required_user)) -> AppUser:
+    """Разграничение прав: панель администратора доступна только роли admin (иначе 403)."""
+    if user.role != "admin":
+        raise HTTPException(403, "Недостаточно прав: нужна роль администратора")
+    return user
+
+
 def find_user(session: Session, email: str) -> Optional[AppUser]:
     return session.exec(select(AppUser).where(AppUser.email == email)).first()
+
+
+def find_by_username(session: Session, username: str) -> Optional[AppUser]:
+    return session.exec(select(AppUser).where(AppUser.username == username)).first()
+
+
+def find_by_login(session: Session, login: str) -> Optional[AppUser]:
+    """Вход по логину или email: строка с «@» ищется по email, иначе по логину."""
+    return find_user(session, login) if "@" in login else find_by_username(session, login)
+
+
+def revoke_tokens(session: Session, user_id: int):
+    session.exec(delete(AuthToken).where(AuthToken.user_id == user_id))

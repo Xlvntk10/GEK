@@ -50,3 +50,24 @@ List<Word> filterWords(List<Word> items, WordQuery query) {
   result.sort((a, b) => query.ascending ? compare(a, b) : compare(b, a));
   return result;
 }
+
+/// Сводка по словарю для главного экрана: всего, выучено, процент и
+/// количество слов по навыкам IELTS. Чистая функция — проверяется unit-тестом.
+class WordStats {
+  final int total;
+  final int learned;
+  final Map<String, int> bySkill;
+  const WordStats(this.total, this.learned, this.bySkill);
+
+  int get learning => total - learned;
+  double get progress => total == 0 ? 0 : learned / total;
+  int get percent => (progress * 100).round();
+}
+
+WordStats wordStats(List<Word> items) {
+  final bySkill = {for (final skill in skills.keys) skill: 0};
+  for (final w in items) {
+    bySkill[w.skill] = (bySkill[w.skill] ?? 0) + 1;
+  }
+  return WordStats(items.length, items.where((w) => w.isLearned).length, bySkill);
+}

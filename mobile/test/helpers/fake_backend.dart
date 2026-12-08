@@ -40,14 +40,17 @@ class FakeBackend {
           return _json({'detail': 'Аккаунт с таким email уже существует. Войдите.'}, 409);
         }
         users[body['email']] = {'id': _nextUser++, 'email': body['email'],
-          'name': body['name'], 'password': body['password']};
+          'username': body['username'] ?? body['email'].split('@').first,
+          'name': body['name'], 'password': body['password'], 'role': 'user'};
         return _token(body['email'], 201);
       case ('POST', '/api/mobile/auth/login'):
-        final user = users[body['email']];
+        final login = body['login'] ?? body['email'];
+        final user = users[login] ??
+            users.values.where((u) => u['username'] == login).firstOrNull;
         if (user == null || user['password'] != body['password']) {
-          return _json({'detail': 'Неверный email или пароль'}, 401);
+          return _json({'detail': 'Неверный логин или пароль'}, 401);
         }
-        return _token(body['email']);
+        return _token(user['email']);
       case ('GET', '/api/mobile/auth/me'):
         if (email == null) return _json({'detail': 'Войдите в аккаунт'}, 401);
         return _json(_public(users[email]!));
@@ -105,7 +108,8 @@ class FakeBackend {
   }
 
   Map<String, dynamic> _public(Map<String, dynamic> u) =>
-      {'id': u['id'], 'email': u['email'], 'name': u['name']};
+      {'id': u['id'], 'username': u['username'], 'email': u['email'],
+       'name': u['name'], 'role': u['role'] ?? 'user'};
 
   http.Response _json(Object value, [int status = 200]) => http.Response.bytes(
     utf8.encode(jsonEncode(value)), status,

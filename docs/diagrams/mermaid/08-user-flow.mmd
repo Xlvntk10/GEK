@@ -1,0 +1,25 @@
+%% User Flow Diagram: путь пользователя по сайту и мобильному приложению
+flowchart TD
+  Start([Открыть сайт или приложение]) --> HasToken{Есть сохранённый токен?}
+  HasToken -- нет --> Login[Экран входа]
+  HasToken -- да --> Me{GET /me = 200?}
+  Me -- нет, 401 --> Login
+  Me -- да --> Role
+  Login --> NoAcc{Есть аккаунт?}
+  NoAcc -- нет --> Register[Регистрация: имя, логин, email, пароль ×2] --> Valid{Данные верны?}
+  Valid -- нет --> Register
+  Valid -- да --> Role
+  NoAcc -- да --> Creds[Логин/email + пароль] --> Check{Ответ сервера}
+  Check -- 401/429/403 --> Login
+  Check -- 200 --> Role{Роль}
+  Role -- user --> Home[Главная: прогресс, уроки]
+  Role -- admin --> AdminP[Панель администратора]
+  AdminP --> Manage[Пользователи: поиск, роль,<br/>блокировка, удаление, создание]
+  AdminP --> Stats[Статистика системы]
+  AdminP --> Home
+  Home --> Words[Словарь: поиск, фильтр, сортировка]
+  Words --> Add[Добавить/изменить слово] --> Words
+  Words --> Del[Удалить → подтверждение] --> Words
+  Home --> Lessons[Уроки и упражнения] --> Result[Результат и расчёт точности] --> Home
+  Home --> Progress[Прогресс: расчёты обучения]
+  Home --> Profile[Профиль] --> Logout[Выйти → подтверждение] --> Login

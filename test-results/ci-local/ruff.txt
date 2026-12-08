@@ -1,0 +1,6 @@
+$ C:\Users\user\OneDrive\Рабочий стол\academy ai 2.0\.venv\Scripts\python.exe -m ruff check .
+(cwd C:\Users\user\OneDrive\Рабочий стол\academy ai 2.0)
+exit code 0
+
+All checks passed!
+

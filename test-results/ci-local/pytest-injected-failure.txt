@@ -1,0 +1,25 @@
+$ C:\Users\user\OneDrive\Рабочий стол\academy ai 2.0\.venv\Scripts\python.exe -m pytest C:\Users\user\AppData\Local\Temp\tmpjgpe0zum\test_ci_must_fail.py -p no:cacheprovider
+(cwd C:\Users\user\OneDrive\Рабочий стол\academy ai 2.0)
+exit code 1
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\user
+plugins: anyio-4.16.0, locust-2.48.0, platformdirs-4.14.9
+collected 1 item
+
+..\..\..\AppData\Local\Temp\tmpjgpe0zum\test_ci_must_fail.py F           [100%]
+
+================================== FAILURES ===================================
+__________________________ test_deliberately_broken ___________________________
+
+    def test_deliberately_broken():
+>       assert 2 + 2 == 5, 'CI должен упасть'
+E       AssertionError: CI должен упасть
+E       assert (2 + 2) == 5
+
+..\..\..\AppData\Local\Temp\tmpjgpe0zum\test_ci_must_fail.py:2: AssertionError
+=========================== short test summary info ===========================
+FAILED ..\..\..\AppData\Local\Temp\tmpjgpe0zum\test_ci_must_fail.py::test_deliberately_broken
+============================== 1 failed in 0.74s ==============================
+

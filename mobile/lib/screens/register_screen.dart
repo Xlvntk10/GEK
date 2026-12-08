@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/auth_controller.dart';
 import '../utils/validators.dart';
 
-/// Экран 2. Регистрация: имя, email, пароль и его подтверждение.
+/// Экран 2. Регистрация: имя, логин, email, пароль и его подтверждение.
 class RegisterScreen extends StatefulWidget {
   final AuthController auth;
   const RegisterScreen({super.key, required this.auth});
@@ -13,13 +13,14 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final form = GlobalKey<FormState>();
   final name = TextEditingController();
+  final username = TextEditingController();
   final email = TextEditingController();
   final password = TextEditingController();
   final confirm = TextEditingController();
 
   @override
   void dispose() {
-    for (final c in [name, email, password, confirm]) {
+    for (final c in [name, username, email, password, confirm]) {
       c.dispose();
     }
     super.dispose();
@@ -27,7 +28,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> submit() async {
     if (!form.currentState!.validate()) return;
-    final ok = await widget.auth.register(name.text, email.text, password.text);
+    final ok = await widget.auth.register(
+      name.text,
+      email.text,
+      password.text,
+      username: username.text,
+    );
     // После успешной регистрации корневой виджет сам покажет главный экран.
     if (ok && mounted) Navigator.of(context).popUntil((r) => r.isFirst);
   }
@@ -60,6 +66,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
+                    TextFormField(
+                      key: const Key('register-username'),
+                      controller: username,
+                      validator: Validation.optionalUsername,
+                      autocorrect: false,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: 'Логин (необязательно)',
+                        prefixIcon: Icon(Icons.alternate_email),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     TextFormField(
                       key: const Key('register-email'),
                       controller: email,

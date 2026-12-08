@@ -1,6 +1,5 @@
 """Lesson API with server grading and account-scoped storage."""
 from app.database.db import begin_write
-from datetime import datetime, timezone
 from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -35,8 +34,10 @@ DB = Annotated[Session, Depends(get_session)]
 def health(session: DB):
     cloud = session.get_bind().dialect.name == "postgresql"
     try:
-        table = "academy_migrations.alembic_version" if cloud else "alembic_version"
-        revision = session.exec(text(f"SELECT version_num FROM {table}")).scalar_one()
+        # Два фиксированных запроса вместо f-строки: имя таблицы не собирается из данных (bandit B608).
+        query = ("SELECT version_num FROM academy_migrations.alembic_version" if cloud
+                 else "SELECT version_num FROM alembic_version")
+        revision = session.exec(text(query)).scalar_one()
     except Exception as exc:
         command = "scripts.migrate_cloud" if cloud else "scripts.prepare_db"
         raise HTTPException(503, "База не подготовлена. Запустите python -m " + command) from exc

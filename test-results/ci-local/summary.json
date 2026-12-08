@@ -1,0 +1,54 @@
+{
+  "finished": "2026-12-08 22:10:12",
+  "result": "SUCCESS",
+  "steps": [
+    {
+      "step": "ruff",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.2
+    },
+    {
+      "step": "bandit",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.7
+    },
+    {
+      "step": "pytest",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 49.8
+    },
+    {
+      "step": "pytest-lab8",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 12.7
+    },
+    {
+      "step": "frontend-test",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 21.3
+    },
+    {
+      "step": "frontend-build",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 7.4
+    },
+    {
+      "step": "mobile-analyze",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 7.2
+    },
+    {
+      "step": "mobile-test",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 8.6
+    }
+  ]
+}

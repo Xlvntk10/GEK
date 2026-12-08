@@ -1,0 +1,13 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,GET /words/{id},HTTPError('500 Server Error: Internal Server Error for url: GET /words/{id}'),11,2026-12-08T19:07:49Z,2026-12-08T19:08:51Z
+GET,GET /words,HTTPError('500 Server Error: Internal Server Error for url: GET /words'),29,2026-12-08T19:07:49Z,2026-12-08T19:08:51Z
+PATCH,PATCH /words/{id},HTTPError('500 Server Error: Internal Server Error for url: PATCH /words/{id}'),3,2026-12-08T19:07:49Z,2026-12-08T19:08:51Z
+POST,POST /auth/register,HTTPError('500 Server Error: Internal Server Error for url: POST /auth/register'),24,2026-12-08T19:07:59Z,2026-12-08T19:08:09Z
+GET,GET /words?search&filter&sort,HTTPError('500 Server Error: Internal Server Error for url: GET /words?search&filter&sort'),18,2026-12-08T19:07:49Z,2026-12-08T19:08:51Z
+POST,POST /words,CatchResponseError('status 500'),54,2026-12-08T19:07:49Z,2026-12-08T19:08:51Z
+GET,GET /auth/me,HTTPError('401 Client Error: Unauthorized for url: GET /auth/me'),157,2026-12-08T19:08:51Z,2026-12-08T19:10:33Z
+POST,POST /words,CatchResponseError('status 0'),27,2026-12-08T19:07:49Z,2026-12-08T19:08:40Z
+GET,GET /words/{id},"ConnectionAbortedError(10053, 'Программа на вашем хост-компьютере разорвала установленное подключение', None, 10053, None)",1,2026-12-08T19:08:30Z,2026-12-08T19:08:30Z
+GET,GET /auth/me,HTTPError('500 Server Error: Internal Server Error for url: GET /auth/me'),6,2026-12-08T19:07:49Z,2026-12-08T19:08:51Z
+GET,GET /words,"ConnectionAbortedError(10053, 'Программа на вашем хост-компьютере разорвала установленное подключение', None, 10053, None)",1,2026-12-08T19:08:30Z,2026-12-08T19:08:30Z
+GET,GET /words,"ConnectionResetError(10054, 'Удаленный хост принудительно разорвал существующее подключение', None, 10054, None)",1,2026-12-08T19:08:30Z,2026-12-08T19:08:30Z

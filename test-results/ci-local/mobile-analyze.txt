@@ -1,0 +1,7 @@
+$ powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\user\OneDrive\Рабочий стол\academy ai 2.0\scripts\mobile.ps1 -Action analyze
+(cwd C:\Users\user\OneDrive\Рабочий стол\academy ai 2.0)
+exit code 0
+
+Analyzing mobile...                                             
+No issues found! (ran in 3.8s)
+

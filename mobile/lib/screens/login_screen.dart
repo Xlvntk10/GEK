@@ -4,7 +4,7 @@ import '../theme/app_theme.dart';
 import '../utils/validators.dart';
 import 'register_screen.dart';
 
-/// Экран 1. Вход по email и паролю.
+/// Экран 1. Вход по логину (или email) и паролю.
 class LoginScreen extends StatefulWidget {
   final AuthController auth;
   const LoginScreen({super.key, required this.auth});
@@ -47,14 +47,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     const Icon(
                       Icons.auto_stories_rounded,
-                      color: academyGreen,
+                      color: academyAccent,
                       size: 64,
                     ),
                     const SizedBox(height: 16),
                     const Text(
                       'Academy AI',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700),
+                      style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: -1),
                     ),
                     const SizedBox(height: 8),
                     const Text(
@@ -65,13 +65,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       key: const Key('login-email'),
                       controller: email,
-                      validator: Validation.email,
+                      validator: Validation.login,
                       keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.email],
+                      autocorrect: false,
+                      autofillHints: const [AutofillHints.username],
                       textInputAction: TextInputAction.next,
                       decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.mail_outline),
+                        labelText: 'Логин или email',
+                        prefixIcon: Icon(Icons.person_outline),
                       ),
                     ),
                     const SizedBox(height: 12),

@@ -28,7 +28,7 @@ class WordCard extends StatelessWidget {
         onPressed: onToggle,
         icon: Icon(
           word.isLearned ? Icons.check_circle : Icons.radio_button_unchecked,
-          color: academyGreen,
+          color: academyAccent,
         ),
       ),
       title: Text(

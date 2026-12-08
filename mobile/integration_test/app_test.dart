@@ -113,6 +113,19 @@ void main() {
     await tester.enterText(find.byKey(const Key('word-search')), '');
     await waitFor(tester, () => app.words.words.isNotEmpty, tries: 30);
 
+    // TC: Главная показывает прогресс словаря по данным сервера
+    await tester.tap(find.text('Главная').last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('vocabulary-progress')), 200,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.text('Выучено 0 из 1 слов'), findsOneWidget);
+    ScaffoldMessenger.of(tester.element(find.byKey(const Key('vocabulary-progress')))).clearSnackBars();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('06b-home-progress');
+    await tester.tap(find.text('Словарь').last);
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(Key('delete-word-$id')));
     await tester.pumpAndSettle();
     await binding.takeScreenshot('07-delete-confirmation');

@@ -73,7 +73,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
             children: [
               Text(
                 '${item['subject'] == 'python' ? 'PYTHON' : 'ENGLISH'} · ${item['level']}',
-                style: const TextStyle(color: academyGreen),
+                style: const TextStyle(color: academyAccent),
               ),
               const SizedBox(height: 8),
               Text(

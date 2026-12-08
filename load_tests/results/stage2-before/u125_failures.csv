@@ -1,0 +1,7 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,GET /words/{id},HTTPError('500 Server Error: Internal Server Error for url: GET /words/{id}'),2,2026-12-08T19:04:50Z,2026-12-08T19:04:50Z
+GET,GET /words,HTTPError('500 Server Error: Internal Server Error for url: GET /words'),5,2026-12-08T19:04:50Z,2026-12-08T19:04:50Z
+PATCH,PATCH /words/{id},HTTPError('500 Server Error: Internal Server Error for url: PATCH /words/{id}'),1,2026-12-08T19:04:50Z,2026-12-08T19:04:50Z
+POST,POST /words,CatchResponseError('status 500'),3,2026-12-08T19:04:48Z,2026-12-08T19:04:49Z
+POST,POST /words,CatchResponseError('status 0'),1,2026-12-08T19:04:48Z,2026-12-08T19:04:48Z
+GET,GET /auth/me,HTTPError('500 Server Error: Internal Server Error for url: GET /auth/me'),4,2026-12-08T19:04:49Z,2026-12-08T19:04:50Z

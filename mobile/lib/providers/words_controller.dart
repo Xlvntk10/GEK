@@ -22,6 +22,9 @@ class WordsController extends ChangeNotifier {
   Timer? _debounce;
   bool _disposed = false;
 
+  /// Сводка по всему словарю (последняя полная загрузка без фильтров).
+  WordStats get stats => wordStats(_offlineSource);
+
   Future<void> start(int user) async {
     userId = user;
     _offlineSource = repository.readCache(user) ?? [];

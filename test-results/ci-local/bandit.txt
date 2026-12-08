@@ -1,0 +1,9 @@
+$ C:\Users\user\OneDrive\Рабочий стол\academy ai 2.0\.venv\Scripts\python.exe -m bandit -r app -ll -q
+(cwd C:\Users\user\OneDrive\Рабочий стол\academy ai 2.0)
+exit code 0
+
+
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app\services\mobile_auth.py:64
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app\services\mobile_auth.py:64
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app\services\mobile_auth.py:64
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app\services\mobile_auth.py:64

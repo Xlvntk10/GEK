@@ -20,13 +20,15 @@ def prepare():
     return target
 
 
-def make_app():
+def make_app(shared_lab=False):
     target = prepare()
     os.environ['ACADEMY_AUTH_MODE'] = 'local'
     os.environ['ACADEMY_ENV'] = 'development'
     os.environ['ACADEMY_SERVE_FRONTEND'] = '0'
     os.environ['ACADEMY_DATABASE_URL'] = 'sqlite:///' + target.as_posix()
-    os.environ['ACADEMY_LAB_DATABASE_URL'] = 'sqlite:///' + (target.parent / 'lab.db').as_posix()
+    # --shared-lab: аккаунты и словари из lab.db проекта — те же, что видит админ-панель сайта.
+    lab = ROOT / 'lab.db' if shared_lab else target.parent / 'lab.db'
+    os.environ['ACADEMY_LAB_DATABASE_URL'] = 'sqlite:///' + lab.as_posix()
     from app.database.db import make_engine
     from app.main import create_app
     from app.web import mount_frontend
@@ -39,5 +41,6 @@ if __name__ == '__main__':
     import uvicorn
     parser = argparse.ArgumentParser()
     parser.add_argument('--port', type=int, default=8027)
+    parser.add_argument('--shared-lab', action='store_true', help='использовать lab.db проекта (демонстрация вместе с сайтом)')
     args = parser.parse_args()
-    uvicorn.run(make_app(), host='127.0.0.1', port=args.port)
+    uvicorn.run(make_app(args.shared_lab), host='127.0.0.1', port=args.port)

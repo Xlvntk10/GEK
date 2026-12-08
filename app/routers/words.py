@@ -14,6 +14,7 @@ from sqlmodel import Session, col, select
 
 from app.database.db import get_lab_session
 from app.database.models import AppUser, StudyWord
+from app.services import learning_stats
 from app.services.mobile_auth import optional_user
 from app.word_schemas import DeleteResult, Level, Skill, WordCreate, WordRead, WordUpdate
 
@@ -104,6 +105,12 @@ def list_words(
     query = select(StudyWord).where(*conditions).order_by(ordering, StudyWord.id).offset(offset).limit(limit)
     response.headers["X-Total-Count"] = str(total)
     return session.exec(query).all()
+
+
+@router.get("/stats")
+def words_stats(session: LabDB, user: User):
+    """Прогресс по словарю, вычисленный из базы: изучено, осталось, процент, по навыкам и уровням."""
+    return learning_stats.word_stats(session.exec(select(StudyWord).where(owner_filter(user))).all())
 
 
 @router.get("/{word_id}", response_model=WordRead)

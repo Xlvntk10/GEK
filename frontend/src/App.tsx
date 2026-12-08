@@ -1,6 +1,6 @@
 import { AuthorSignature } from './About'
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ChevronRight, Circle, Clock3, GraduationCap, Leaf, LoaderCircle, Moon, RefreshCw, Settings2, Sparkles, Sun, TrendingUp, Trophy, X, Zap } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ChevronRight, Circle, Clock3, GraduationCap, Leaf, LoaderCircle, Moon, RefreshCw, Settings2, ShieldCheck, Sparkles, Sun, TrendingUp, Trophy, X, Zap } from 'lucide-react'
 import { api, newRequestId, type Lesson, type LessonDetail, type Progress, type Run } from './api'
 import Planner, { DailyTasks } from './Planner'
 import Analytics, { Motivation } from './Analytics'
@@ -14,6 +14,9 @@ import OfflineLibrary, { DownloadLesson, SyncStatus, OfflineLanding } from './Of
 import { UpdateNotice } from './PwaUpdate'
 import { AccountProfile, useAccountSession } from './Account'
 import { canConnect } from './account-context'
+import { LoginPage, ProfilePage, RegisterPage, roleName } from './Auth'
+import AdminPanel from './Admin'
+import { useAuth } from './auth-api'
 
 type Section = 'today' | 'learn' | 'plan' | 'progress'
 const sections = [
@@ -22,6 +25,7 @@ const sections = [
   { id: 'plan', label: 'План', icon: CalendarDays },
   { id: 'progress', label: 'Прогресс', icon: TrendingUp },
 ] as const
+const authTitles: Record<string, [string, string]> = { login: ['Вход', 'С возвращением'], register: ['Регистрация', 'Новый аккаунт'], me: ['Мой аккаунт', 'Мой аккаунт'], admin: ['Панель администратора', 'Управление системой'] }
 const titles = { today: 'Твой новый маленький шаг', learn: 'Знания, которые остаются', plan: 'Большая цель. Маленькие шаги.', progress: 'Каждый шаг имеет значение' }
 export const readRoute = () => (window.location.hash.slice(1) || window.location.pathname).replace(/^\/+|\/+$/g, '') || 'today'
 const navigate = (route: string) => { window.location.hash = route }
@@ -53,10 +57,11 @@ function Today({ lessons, progress, onSaved }: { lessons: Lesson[]; progress: Pr
   const first = lessons.find(l => l.unlocked !== false && !progress.lessons.find(p => p.slug === l.slug)?.completed_runs) ?? lessons[0]
   const complete = first && progress.lessons.find(s => s.slug === first.slug)?.completed_runs
   return <div className="dashboard-grid"><div className="main-column">
-    <section className="welcome-card"><div><span className="eyebrow"><span className="tiny-dot" /> МЕСТО ДЛЯ ТВОЕГО РОСТА</span><h2>Большое начинается<br />с маленького.</h2><p>Немного английского сегодня.<br />Больше возможностей завтра.</p>
+    <section className="welcome-card"><div><span className="eyebrow"><span className="tiny-dot" /> МЕСТО ДЛЯ ТВОЕГО РОСТА</span><h2>Большое начинается<br /><span className="poster-mark">с маленького</span>.</h2><p>Немного английского сегодня.<br />Больше возможностей завтра.</p>
       {first && <button className="primary" onClick={() => navigate(`lesson/${first.slug}`)}>{complete ? 'Повторить урок' : 'Продолжить обучение'}<ArrowRight size={18} /></button>}</div>
       <div className="growth-art" aria-hidden="true"><span className="orbit orbit-one" /><span className="orbit orbit-two" /><span className="orbit-dot" /><div className="growth-book"><Leaf size={50} strokeWidth={1.4} /><span>grow a little<br />every day.</span></div><span className="floating-badge"><Sparkles size={20} /></span></div>
     </section>
+    <div className="poster-ticker" aria-hidden="true"><span>✦ объяснение после каждого ответа</span><span>✦ план на неделю</span><span>✦ словарь с повторением</span><span>✦ работает офлайн</span><span>✦ прогресс по реальным данным</span></div>
     <div className="section-heading"><h2>Продолжим учиться</h2><button className="text-button" onClick={() => navigate('learn')}>Все уроки<ArrowRight size={16} /></button></div>
     {first ? <LessonCard lesson={first} progress={progress} onOpen={() => navigate(`lesson/${first.slug}`)} /> : <div className="panel">Уроки ещё не добавлены.</div>}
     <div className="study-shortcuts"><a className="panel" href="#ielts"><BookOpen size={22}/><strong>IELTS Studio</strong><span>Четыре навыка и твои работы</span><ArrowRight size={17}/></a><a className="panel" href="#roadmap"><CalendarDays size={22}/><strong>Мой маршрут</strong><span>Цели и темы до 2028 года</span><ArrowRight size={17}/></a></div>
@@ -154,6 +159,7 @@ export function LessonPlayer({ slug, onSaved, onExit, catalogue = [] }: { slug: 
 
 export default function App() {
   const { reconnect } = useAccountSession()
+  const auth = useAuth()
   const [route, setRoute] = useState(readRoute)
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light')
   const [lessons, setLessons] = useState<Lesson[]>([])
@@ -191,14 +197,15 @@ export default function App() {
     try { localStorage.setItem('academy-theme', value) } catch { /* Theme works even when storage is unavailable. */ }
   }
   const lessonSlug = route.startsWith('lesson/') ? route.slice(7) : null
-  const section: Section | null = sections.some(s => s.id === route) ? route as Section : route === 'roadmap' ? 'plan' : route === 'settings' ? null : 'learn'
+  const authRoute = authTitles[route]
+  const section: Section | null = sections.some(s => s.id === route) ? route as Section : route === 'roadmap' ? 'plan' : route === 'settings' || authRoute ? null : 'learn'
   const today = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'Asia/Almaty' })
-  return <div className="app-shell"><a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); document.getElementById('main-content')?.focus() }}>К содержимому</a><aside className="sidebar"><a className="brand" href="#today" aria-label="Academy AI — главная"><span className="brand-mark"><GraduationCap size={23} /></span><span>academy<span className="brand-ai">ai</span></span></a><span className="sidebar-label">ТВОЁ ПРОСТРАНСТВО</span><nav aria-label="Основная навигация">{sections.map(item => <a key={item.id} href={`#${item.id}`} className={section === item.id ? 'active' : ''} aria-current={section === item.id ? 'page' : undefined}><item.icon size={21} /><span>{item.label}</span>{section === item.id && <span className="nav-dot" />}</a>)}</nav><div className="sidebar-bottom"><div className="sidebar-quote"><Leaf size={23} /><p>Не спеши.<br />Просто продолжай.</p></div><div className="profile"><span>Я</span><div><strong>Моё обучение</strong><small>Личное пространство</small></div></div><AuthorSignature /></div></aside>
-    <ReminderHost /><div className="workspace"><header className="topbar"><div className="breadcrumbs">Моё пространство<ChevronRight size={14} /><strong>{route === 'account' ? 'Аккаунт' : route === 'offline' ? 'Локальная библиотека' : route === 'settings' ? 'Настройки' : route === 'vocabulary' ? 'Словарь' : route.startsWith('ielts') ? 'IELTS' : route === 'roadmap' ? 'Учебный маршрут' : lessonSlug ? 'Урок' : sections.find(s => s.id === section)?.label}</strong></div><div className="topbar-actions"><button className="theme-button" aria-label="Настройки" onClick={() => navigate('settings')}><Settings2 size={19} /></button><span className="xp-pill"><Zap size={16} />{progress?.total_xp ?? '—'} XP</span><button className="theme-button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}>{theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}</button><a className="avatar" href="#account" aria-label="Мой аккаунт">Я</a></div></header>
-      <main id="main-content" tabIndex={-1}><div className="page-heading"><div><p className="date-label">{today}</p><h1>{route === 'account' ? 'Мой профиль' : route === 'offline' ? 'Уроки с собой' : route === 'settings' ? 'Твоё пространство' : lessonSlug ? 'Время для знаний' : titles[section ?? 'learn']}</h1></div><span className="local-badge"><span />Личное обучение</span></div>
+  return <div className="app-shell"><a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); document.getElementById('main-content')?.focus() }}>К содержимому</a><aside className="sidebar"><a className="brand" href="#today" aria-label="Academy AI — главная"><span className="brand-mark"><GraduationCap size={23} /></span><span>academy<span className="brand-ai">ai</span></span></a><span className="sidebar-label">ТВОЁ ПРОСТРАНСТВО</span><nav aria-label="Основная навигация">{sections.map(item => <a key={item.id} href={`#${item.id}`} className={section === item.id ? 'active' : ''} aria-current={section === item.id ? 'page' : undefined}><item.icon size={21} /><span>{item.label}</span>{section === item.id && <span className="nav-dot" />}</a>)}{auth?.user.role === 'admin' && <a href="#admin" className={route === 'admin' ? 'active' : ''} aria-current={route === 'admin' ? 'page' : undefined}><ShieldCheck size={21} /><span>Админ-панель</span>{route === 'admin' && <span className="nav-dot" />}</a>}</nav><div className="sidebar-bottom"><div className="sidebar-quote"><Leaf size={23} /><p>Не спеши.<br />Просто продолжай.</p></div><a className="profile" href={auth ? '#me' : '#login'}><span>{auth ? auth.user.name.slice(0, 1).toUpperCase() : 'Я'}</span><div><strong>{auth ? auth.user.name : 'Моё обучение'}</strong><small>{auth ? roleName(auth.user.role) : 'Войти в аккаунт'}</small></div></a><AuthorSignature /></div></aside>
+    <ReminderHost /><div className="workspace"><header className="topbar"><div className="breadcrumbs">Моё пространство<ChevronRight size={14} /><strong>{authRoute ? authRoute[0] : route === 'account' ? 'Аккаунт' : route === 'offline' ? 'Локальная библиотека' : route === 'settings' ? 'Настройки' : route === 'vocabulary' ? 'Словарь' : route.startsWith('ielts') ? 'IELTS' : route === 'roadmap' ? 'Учебный маршрут' : lessonSlug ? 'Урок' : sections.find(s => s.id === section)?.label}</strong></div><div className="topbar-actions"><button className="theme-button" aria-label="Настройки" onClick={() => navigate('settings')}><Settings2 size={19} /></button><span className="xp-pill"><Zap size={16} />{progress?.total_xp ?? '—'} XP</span><button className="theme-button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}>{theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}</button><a className="avatar" href="#account" aria-label="Мой аккаунт">Я</a></div></header>
+      <main id="main-content" tabIndex={-1}><div className="page-heading"><div><p className="date-label">{today}</p><h1>{authRoute ? authRoute[1] : route === 'account' ? 'Мой профиль' : route === 'offline' ? 'Уроки с собой' : route === 'settings' ? 'Твоё пространство' : lessonSlug ? 'Время для знаний' : titles[section ?? 'learn']}</h1></div><span className="local-badge"><span />Личное обучение</span></div>
         <SyncStatus /><UpdateNotice route={route}/>
-        {error && route !== 'offline' && <div className="offline-fallback"><ErrorBox message={error} retry={retryConnection} /><a className="secondary" href="#offline">Открыть скачанные уроки и ответы</a></div>}
-        {route === 'offline' ? <OfflineLibrary lessons={lessons}/> : loading ? <Loading /> : route === 'account' ? <AccountProfile /> : route === 'settings' ? <Settings /> : route === 'roadmap' ? <Roadmap onSaved={refresh} /> : route === 'vocabulary' ? <Vocabulary onSaved={refresh} /> : route.startsWith('ielts') ? <Ielts key={route} route={route} onSaved={refresh} /> : lessonSlug ? <LessonPlayer key={lessonSlug} slug={lessonSlug} onSaved={refresh} onExit={() => navigate('learn')} catalogue={lessons} /> : progress ? section === 'today' ? <Today lessons={lessons} progress={progress} onSaved={refresh} /> : section === 'learn' ? <Curriculum lessons={lessons} progress={progress} /> : section === 'plan' ? <Planner onSaved={refresh} /> : <Analytics lessons={lessons} progress={progress} /> : <OfflineLanding/>}
+        {error && route !== 'offline' && !authRoute && <div className="offline-fallback"><ErrorBox message={error} retry={retryConnection} /><a className="secondary" href="#offline">Открыть скачанные уроки и ответы</a></div>}
+        {route === 'login' ? <LoginPage /> : route === 'register' ? <RegisterPage /> : route === 'me' ? <ProfilePage /> : route === 'admin' ? <AdminPanel /> : route === 'offline' ? <OfflineLibrary lessons={lessons}/> : loading ? <Loading /> : route === 'account' ? <AccountProfile /> : route === 'settings' ? <Settings /> : route === 'roadmap' ? <Roadmap onSaved={refresh} /> : route === 'vocabulary' ? <Vocabulary onSaved={refresh} /> : route.startsWith('ielts') ? <Ielts key={route} route={route} onSaved={refresh} /> : lessonSlug ? <LessonPlayer key={lessonSlug} slug={lessonSlug} onSaved={refresh} onExit={() => navigate('learn')} catalogue={lessons} /> : progress ? section === 'today' ? <Today lessons={lessons} progress={progress} onSaved={refresh} /> : section === 'learn' ? <Curriculum lessons={lessons} progress={progress} /> : section === 'plan' ? <Planner onSaved={refresh} /> : <Analytics lessons={lessons} progress={progress} /> : <OfflineLanding/>}
         <footer><AuthorSignature /><span>Твоё пространство для роста <Leaf size={13} /></span></footer>
       </main>
     </div>

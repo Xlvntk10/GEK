@@ -1,3 +1,4 @@
+import 'package:academy_ai_mobile/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:academy_ai_mobile/utils/validators.dart';
 
@@ -8,6 +9,13 @@ void main() {
       expect(Validation.email('student@'), 'Неверный формат email');
       expect(Validation.email('a b@c.kz'), isNotNull);
       expect(Validation.email(' student@academy.kz '), isNull);
+    });
+
+    test('email: опасные символы и домен без зоны отклоняются (BUG10)', () {
+      expect(Validation.email('<script>@x.kz'), 'Неверный формат email');
+      expect(Validation.email('a"b@academy.kz'), 'Неверный формат email');
+      expect(Validation.email('student@academy'), 'Неверный формат email');
+      expect(Validation.email('first.last+ielts@mail.academy.kz'), isNull);
     });
 
     test('пароль регистрации: длина, буквы и цифры', () {
@@ -53,6 +61,29 @@ void main() {
       expect(Validation.essay('a' * 20001), isNotNull);
       expect(Validation.answer('C', ['A', 'B']), isNotNull);
       expect(Validation.answer('A', ['A', 'B']), isNull);
+    });
+  });
+
+  group('Вход по логину и роли', () {
+    test('логин или email', () {
+      expect(Validation.login(''), 'Введите логин или email');
+      expect(Validation.login('alan'), isNull);
+      expect(Validation.login('Student.01'), isNull);
+      expect(Validation.login('student@academy.kz'), isNull);
+      expect(Validation.login('a b'), 'Неверный формат логина');
+      expect(Validation.login('<script>@x.kz'), 'Неверный формат email');
+      expect(Validation.optionalUsername(''), isNull);
+      expect(Validation.optionalUsername('ab'), isNotNull);
+    });
+
+    test('роль пользователя читается из ответа сервера', () {
+      final admin = AppUser.fromJson({'id': 1, 'username': 'boss', 'email': 'b@academy.test',
+        'name': 'Админ', 'role': 'admin'});
+      final legacy = AppUser.fromJson({'id': 2, 'email': 's@academy.test', 'name': 'Студент'});
+      expect(admin.isAdmin, isTrue);
+      expect(admin.roleName, 'Администратор');
+      expect(legacy.role, 'user');
+      expect(legacy.username, isNull);
     });
   });
 }

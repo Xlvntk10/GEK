@@ -27,6 +27,22 @@ void main() {
     expect(word.toRequest().containsKey('id'), isFalse, reason: 'POST не отправляет id');
   });
 
+  test('wordStats: всего, выучено, процент и разбивка по навыкам', () {
+    expect(wordStats(const []).percent, 0);
+    expect(wordStats(const []).total, 0);
+    final stats = wordStats([
+      w(1, 'a', skill: 'writing', learned: true),
+      w(2, 'b', skill: 'writing'),
+      w(3, 'c', skill: 'listening', learned: true),
+      w(4, 'd'),
+    ]);
+    expect(stats.total, 4);
+    expect(stats.learned, 2);
+    expect(stats.learning, 2);
+    expect(stats.percent, 50);
+    expect(stats.bySkill, {'listening': 1, 'reading': 1, 'writing': 2, 'speaking': 0});
+  });
+
   test('changesFrom формирует PATCH только из изменённых полей', () {
     const original = Word(id: 1, term: 'commute', translation: 'поездка', difficulty: 2);
     const changed = Word(term: 'commute', translation: 'поездка на работу', difficulty: 2);

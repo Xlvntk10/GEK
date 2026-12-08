@@ -1,0 +1,24 @@
+{
+  "finished": "2026-12-08 21:40:52",
+  "result": "FAILURE",
+  "steps": [
+    {
+      "step": "ruff",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.2
+    },
+    {
+      "step": "bandit",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.7
+    },
+    {
+      "step": "pytest-injected-failure",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 1.4
+    }
+  ]
+}

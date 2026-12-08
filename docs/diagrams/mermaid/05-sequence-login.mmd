@@ -1,0 +1,40 @@
+%% Sequence Diagram: вход по логину и открытие панели администратора
+sequenceDiagram
+  autonumber
+  actor U as Администратор
+  participant W as Сайт (React)<br/>LoginPage
+  participant A as FastAPI<br/>/api/mobile/auth
+  participant S as mobile_auth
+  participant D as lab.db
+  participant P as /api/admin
+  U->>W: логин «alan» и пароль
+  W->>W: проверка полей (пусто, формат)
+  W->>A: POST /login {login, password}
+  A->>S: check_rate_limit(login)
+  alt 5 неудачных попыток за 10 мин
+    S-->>A: 429
+    A-->>W: 429 «Слишком много попыток»
+  end
+  A->>D: SELECT appuser WHERE username = ?
+  D-->>A: строка пользователя
+  A->>A: rollback() — соединение в пул
+  A->>S: verify_password (scrypt, compare_digest)
+  alt неверный логин или пароль
+    A-->>W: 401 «Неверный логин или пароль»
+  else аккаунт заблокирован
+    A-->>W: 403 «Аккаунт заблокирован»
+  else успех
+    A->>D: INSERT authtoken (SHA-256), UPDATE last_login_at
+    A-->>W: 200 {access_token, user{role: admin}}
+    W->>W: токен в sessionStorage
+    W->>P: GET /api/admin/stats (Bearer)
+    P->>S: required_admin()
+    S->>D: authtoken → appuser
+    alt role ≠ admin
+      P-->>W: 403
+    else role = admin
+      P->>D: COUNT / GROUP BY
+      P-->>W: 200 статистика
+      W-->>U: панель администратора
+    end
+  end

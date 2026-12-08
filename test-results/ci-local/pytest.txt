@@ -1,0 +1,63 @@
+$ C:\Users\user\OneDrive\Рабочий стол\academy ai 2.0\.venv\Scripts\python.exe -m pytest --junitxml=test-results/backend-junit.xml -rs
+(cwd C:\Users\user\OneDrive\Рабочий стол\academy ai 2.0)
+exit code 0
+
+........................................................................ [ 22%]
+....................ssssssssssssssssss.................................. [ 45%]
+........................................................................ [ 68%]
+............................ssssss..s.sssssssssssssssssss............... [ 90%]
+ss.ssss....ssssssssssss......                                            [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\user\OneDrive\Рабочий стол\academy ai 2.0\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_cloud.py:58: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_cloud.py:91: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_cloud.py:95: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_cloud.py:99: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_cloud.py:103: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_cloud.py:130: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_cloud.py:151: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_cloud.py:163: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_cloud.py:195: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [4] tests\test_cloud.py:208: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_cloud.py:223: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_cloud.py:230: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_cloud.py:263: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_cloud.py:284: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_cloud.py:330: Dedicated PostgreSQL test URLs were not supplied
+SKIPPED [1] tests\test_production_transfer.py:63: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_production_transfer.py:75: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_production_transfer.py:85: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_production_transfer.py:98: Dedicated local PostgreSQL required
+SKIPPED [2] tests\test_production_transfer.py:105: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_production_transfer.py:33: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_runtime_setup.py:22: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_runtime_setup.py:44: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_runtime_setup.py:51: Dedicated local PostgreSQL required
+SKIPPED [5] tests\test_runtime_setup.py:60: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_runtime_setup.py:75: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_runtime_setup.py:86: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_runtime_setup.py:93: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_runtime_setup.py:111: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_runtime_setup.py:129: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_runtime_setup.py:147: Dedicated local PostgreSQL required
+SKIPPED [4] tests\test_runtime_setup.py:167: Dedicated local PostgreSQL required
+SKIPPED [1] tests\test_runtime_setup.py:182: Dedicated local PostgreSQL required
+SKIPPED [2] tests\test_stage_diagnostics.py:44: Local PostgreSQL required
+SKIPPED [2] tests\test_stage_executor.py:39: Local PostgreSQL test URL required
+SKIPPED [2] tests\test_stage_executor.py:58: Local PostgreSQL test URL required
+SKIPPED [2] tests\test_stage_plan.py:72: Dedicated local PostgreSQL not supplied
+SKIPPED [2] tests\test_stage_plan.py:99: Dedicated local PostgreSQL not supplied
+SKIPPED [2] tests\test_stage_plan.py:110: Dedicated local PostgreSQL not supplied
+SKIPPED [1] tests\test_stage_roles.py:42: Local PostgreSQL required
+SKIPPED [1] tests\test_stage_roles.py:55: Local PostgreSQL required
+SKIPPED [1] tests\test_stage_roles.py:69: Local PostgreSQL required
+SKIPPED [1] tests\test_stage_roles.py:99: Local PostgreSQL required
+SKIPPED [1] tests\test_stage_roles.py:116: Local PostgreSQL required
+SKIPPED [1] tests\test_stage_roles.py:130: Local PostgreSQL required
+255 passed, 62 skipped, 1 warning in 47.47s
+

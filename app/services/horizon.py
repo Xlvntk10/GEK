@@ -5,7 +5,7 @@ from sqlmodel import select
 from app.database.models import Lesson, LessonContent, LessonMeta, LessonRun, StudyTask, IeltsRun, IeltsTest
 from app.services import clock
 from app.services.mastery import curriculum_state
-from app.services.planner import settings, task_read
+from app.services.planner import settings
 
 
 def roadmap(session):

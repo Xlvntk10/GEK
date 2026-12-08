@@ -95,6 +95,7 @@ class _HomeShellState extends State<HomeShell> {
                     : switch (index) {
                         0 => DashboardScreen(
                           controller: c,
+                          words: widget.words,
                           name: user.name,
                           navigate: (i) => setState(() => index = i),
                         ),
@@ -131,7 +132,7 @@ class _HomeShellState extends State<HomeShell> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.cloud_off, size: 48, color: academyGreen),
+          const Icon(Icons.cloud_off, size: 48, color: academyAccent),
           const SizedBox(height: 16),
           Text(
             c.busy

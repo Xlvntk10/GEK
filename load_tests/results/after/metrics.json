@@ -1,0 +1,355 @@
+{
+  "label": "after",
+  "environment": {
+    "python": "3.13.15",
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "logical_cpus": 12,
+    "ram_gb": 15.7,
+    "started": "2026-12-08 21:57:15",
+    "server": "uvicorn, 1 процесс, SQLite",
+    "git_commit": "d08a812"
+  },
+  "results": [
+    {
+      "scenario": "u005",
+      "users": 5,
+      "duration": "1m",
+      "requests": 299,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 5.04,
+      "avg_ms": 12.0,
+      "median_ms": 6.0,
+      "p95_ms": 24.0,
+      "p99_ms": 180.0,
+      "max_ms": 258.8,
+      "cpu_avg_pct": 3.2,
+      "cpu_max_pct": 37.5,
+      "cpu_system_avg_pct": 14.6,
+      "ram_avg_mb": 104.6,
+      "ram_max_mb": 104.9,
+      "endpoints": [
+        {
+          "name": "DELETE /words/{id}",
+          "method": "DELETE",
+          "requests": 21,
+          "failures": 0,
+          "avg_ms": 16.8,
+          "p95_ms": 23.0
+        },
+        {
+          "name": "GET /auth/me",
+          "method": "GET",
+          "requests": 19,
+          "failures": 0,
+          "avg_ms": 4.8,
+          "p95_ms": 17.0
+        },
+        {
+          "name": "GET /words",
+          "method": "GET",
+          "requests": 96,
+          "failures": 0,
+          "avg_ms": 5.3,
+          "p95_ms": 7.0
+        },
+        {
+          "name": "GET /words/{id}",
+          "method": "GET",
+          "requests": 39,
+          "failures": 0,
+          "avg_ms": 4.7,
+          "p95_ms": 7.0
+        },
+        {
+          "name": "GET /words?search&filter&sort",
+          "method": "GET",
+          "requests": 41,
+          "failures": 0,
+          "avg_ms": 7.0,
+          "p95_ms": 8.0
+        },
+        {
+          "name": "PATCH /words/{id}",
+          "method": "PATCH",
+          "requests": 21,
+          "failures": 0,
+          "avg_ms": 15.6,
+          "p95_ms": 23.0
+        },
+        {
+          "name": "POST /auth/register",
+          "method": "POST",
+          "requests": 5,
+          "failures": 0,
+          "avg_ms": 175.8,
+          "p95_ms": 258.0
+        },
+        {
+          "name": "POST /words",
+          "method": "POST",
+          "requests": 57,
+          "failures": 0,
+          "avg_ms": 16.8,
+          "p95_ms": 33.0
+        }
+      ]
+    },
+    {
+      "scenario": "u020",
+      "users": 20,
+      "duration": "2m",
+      "requests": 2433,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 20.4,
+      "avg_ms": 11.7,
+      "median_ms": 6.0,
+      "p95_ms": 22.0,
+      "p99_ms": 150.0,
+      "max_ms": 846.0,
+      "cpu_avg_pct": 11.4,
+      "cpu_max_pct": 105.8,
+      "cpu_system_avg_pct": 16.8,
+      "ram_avg_mb": 107.9,
+      "ram_max_mb": 108.1,
+      "endpoints": [
+        {
+          "name": "DELETE /words/{id}",
+          "method": "DELETE",
+          "requests": 114,
+          "failures": 0,
+          "avg_ms": 12.8,
+          "p95_ms": 22.0
+        },
+        {
+          "name": "GET /auth/me",
+          "method": "GET",
+          "requests": 143,
+          "failures": 0,
+          "avg_ms": 5.4,
+          "p95_ms": 9.0
+        },
+        {
+          "name": "GET /words",
+          "method": "GET",
+          "requests": 777,
+          "failures": 0,
+          "avg_ms": 6.2,
+          "p95_ms": 11.0
+        },
+        {
+          "name": "GET /words/{id}",
+          "method": "GET",
+          "requests": 333,
+          "failures": 0,
+          "avg_ms": 5.3,
+          "p95_ms": 9.0
+        },
+        {
+          "name": "GET /words?search&filter&sort",
+          "method": "GET",
+          "requests": 510,
+          "failures": 0,
+          "avg_ms": 6.6,
+          "p95_ms": 12.0
+        },
+        {
+          "name": "PATCH /words/{id}",
+          "method": "PATCH",
+          "requests": 166,
+          "failures": 0,
+          "avg_ms": 15.8,
+          "p95_ms": 36.0
+        },
+        {
+          "name": "POST /auth/register",
+          "method": "POST",
+          "requests": 20,
+          "failures": 0,
+          "avg_ms": 309.4,
+          "p95_ms": 846.0
+        },
+        {
+          "name": "POST /words",
+          "method": "POST",
+          "requests": 370,
+          "failures": 0,
+          "avg_ms": 20.5,
+          "p95_ms": 36.0
+        }
+      ]
+    },
+    {
+      "scenario": "u050",
+      "users": 50,
+      "duration": "3m",
+      "requests": 8904,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 49.64,
+      "avg_ms": 12.3,
+      "median_ms": 7.0,
+      "p95_ms": 32.0,
+      "p99_ms": 96.0,
+      "max_ms": 872.0,
+      "cpu_avg_pct": 24.1,
+      "cpu_max_pct": 110.0,
+      "cpu_system_avg_pct": 14.8,
+      "ram_avg_mb": 111.9,
+      "ram_max_mb": 112.9,
+      "endpoints": [
+        {
+          "name": "DELETE /words/{id}",
+          "method": "DELETE",
+          "requests": 536,
+          "failures": 0,
+          "avg_ms": 14.7,
+          "p95_ms": 36.0
+        },
+        {
+          "name": "GET /auth/me",
+          "method": "GET",
+          "requests": 550,
+          "failures": 0,
+          "avg_ms": 6.6,
+          "p95_ms": 18.0
+        },
+        {
+          "name": "GET /words",
+          "method": "GET",
+          "requests": 3012,
+          "failures": 0,
+          "avg_ms": 8.3,
+          "p95_ms": 21.0
+        },
+        {
+          "name": "GET /words/{id}",
+          "method": "GET",
+          "requests": 1117,
+          "failures": 0,
+          "avg_ms": 7.6,
+          "p95_ms": 20.0
+        },
+        {
+          "name": "GET /words?search&filter&sort",
+          "method": "GET",
+          "requests": 1816,
+          "failures": 0,
+          "avg_ms": 8.6,
+          "p95_ms": 21.0
+        },
+        {
+          "name": "PATCH /words/{id}",
+          "method": "PATCH",
+          "requests": 554,
+          "failures": 0,
+          "avg_ms": 16.5,
+          "p95_ms": 37.0
+        },
+        {
+          "name": "POST /auth/register",
+          "method": "POST",
+          "requests": 50,
+          "failures": 0,
+          "avg_ms": 357.6,
+          "p95_ms": 760.0
+        },
+        {
+          "name": "POST /words",
+          "method": "POST",
+          "requests": 1269,
+          "failures": 0,
+          "avg_ms": 17.3,
+          "p95_ms": 39.0
+        }
+      ]
+    },
+    {
+      "scenario": "u100",
+      "users": 100,
+      "duration": "3m",
+      "requests": 17533,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 97.77,
+      "avg_ms": 28.9,
+      "median_ms": 10.0,
+      "p95_ms": 70.0,
+      "p99_ms": 180.0,
+      "max_ms": 8614.4,
+      "cpu_avg_pct": 49.2,
+      "cpu_max_pct": 235.2,
+      "cpu_system_avg_pct": 19.8,
+      "ram_avg_mb": 121.6,
+      "ram_max_mb": 211.7,
+      "endpoints": [
+        {
+          "name": "DELETE /words/{id}",
+          "method": "DELETE",
+          "requests": 1035,
+          "failures": 0,
+          "avg_ms": 26.5,
+          "p95_ms": 85.0
+        },
+        {
+          "name": "GET /auth/me",
+          "method": "GET",
+          "requests": 1178,
+          "failures": 0,
+          "avg_ms": 11.7,
+          "p95_ms": 39.0
+        },
+        {
+          "name": "GET /words",
+          "method": "GET",
+          "requests": 5680,
+          "failures": 0,
+          "avg_ms": 16.0,
+          "p95_ms": 59.0
+        },
+        {
+          "name": "GET /words/{id}",
+          "method": "GET",
+          "requests": 2291,
+          "failures": 0,
+          "avg_ms": 13.4,
+          "p95_ms": 51.0
+        },
+        {
+          "name": "GET /words?search&filter&sort",
+          "method": "GET",
+          "requests": 3487,
+          "failures": 0,
+          "avg_ms": 17.0,
+          "p95_ms": 65.0
+        },
+        {
+          "name": "PATCH /words/{id}",
+          "method": "PATCH",
+          "requests": 1162,
+          "failures": 0,
+          "avg_ms": 29.9,
+          "p95_ms": 84.0
+        },
+        {
+          "name": "POST /auth/register",
+          "method": "POST",
+          "requests": 100,
+          "failures": 0,
+          "avg_ms": 1472.9,
+          "p95_ms": 5700.0
+        },
+        {
+          "name": "POST /words",
+          "method": "POST",
+          "requests": 2600,
+          "failures": 0,
+          "avg_ms": 39.4,
+          "p95_ms": 110.0
+        }
+      ]
+    }
+  ]
+}

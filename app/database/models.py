@@ -228,13 +228,24 @@ class LabModel(SQLModel, registry=_registry()):
     """Базовый класс таблиц lab.db (отдельные метаданные)."""
 
 
+ROLES = ("user", "admin")
+
+
 class AppUser(LabModel, table=True):
-    """Пользователь мобильного приложения: вход по email и паролю."""
+    """Пользователь сайта и мобильного приложения: вход по логину (или email) и паролю.
+
+    role — «user» (обычный пользователь) или «admin» (администратор, доступ к /api/admin).
+    is_active = False — аккаунт заблокирован администратором, вход запрещён.
+    """
     id: Optional[int] = Field(default=None, primary_key=True)
+    username: Optional[str] = Field(default=None, index=True, unique=True, max_length=32)
     email: str = Field(index=True, unique=True, max_length=254)
-    name: str = Field(max_length=40)
+    name: str = Field(max_length=80)
     password_hash: str
+    role: str = Field(default="user", max_length=16)
+    is_active: bool = True
     created_at: datetime = Field(default_factory=utc_now)
+    last_login_at: Optional[datetime] = None
     tokens: list["AuthToken"] = Relationship(back_populates="user", cascade_delete=True)
     words: list["StudyWord"] = Relationship(back_populates="owner", cascade_delete=True)
 

@@ -1,7 +1,9 @@
 """Academy AI API. Database preparation is an explicit, separate command."""
 import os
 from fastapi import FastAPI
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,6 +22,7 @@ from app.routers.offline import router as offline_router
 from app.routers.widgets import router as widgets_router
 from app.routers.words import router as words_router
 from app.routers.mobile_auth import router as mobile_auth_router
+from app.routers.admin import router as admin_router
 from app.database.db import lab_engine as default_lab_engine
 
 # Модуль «Личный словарь» и мобильные аккаунты используют собственный Bearer-токен,
@@ -60,9 +63,18 @@ def create_app(database_engine=None, accounts=None, lab_engine=None):
     application.include_router(ielts_router)
     application.include_router(offline_router)
     application.include_router(widgets_router)
+    @application.exception_handler(RequestValidationError)
+    async def malformed_json_is_400(request: Request, exc: RequestValidationError):
+        # ЛР 8: синтаксически неверный JSON — ошибка клиента 400 Bad Request,
+        # а корректный JSON с неверными значениями остаётся 422 (валидация Pydantic).
+        if any(error.get("type") == "json_invalid" for error in exc.errors()):
+            return JSONResponse({"detail": "Некорректный JSON в теле запроса"}, status_code=400)
+        return await request_validation_exception_handler(request, exc)
+
     if lab_api_enabled():
         application.include_router(words_router)
         application.include_router(mobile_auth_router)
+        application.include_router(admin_router)
 
     @application.middleware("http")
     async def private_api_responses(request, call_next):

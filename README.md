@@ -1,7 +1,7 @@
 # Информационная система: Academy AI — платформа подготовки к IELTS
 
 **Курс:** Прикладное программное обеспечение информационных систем (2026 г.)
-**Автор:** Студент группы [Номер группы] — [ФИО]
+**Автор:** студент группы ИС-24 А-4 — Кусымбаев А. Т.
 
 ## 1. Описание предметной области
 
@@ -64,7 +64,8 @@ erDiagram
 * **Frontend UI:** Streamlit, Requests (ЛР 5); основной веб-клиент — React + TypeScript + Vite (PWA)
 * **Mobile:** Flutter 3.50 / Dart 3.14, http, flutter_secure_storage, shared_preferences (ЛР 9–11)
 * **DevOps / Инфраструктура:** Docker, Docker Compose, Git
-* **Тесты:** pytest + TestClient (httpx), flutter_test, integration_test
+* **Тесты:** pytest + TestClient (httpx), vitest, flutter_test, integration_test
+* **Нагрузка, безопасность, CI (ЛР 8):** Locust, psutil, ruff, bandit, pip-audit, GitHub Actions
 * **AI-tools (вспомогательные инструменты):** Cursor IDE / Claude Code (генерация шаблонов, ревью кода и тестовых сценариев).
 
 ## 4. Инструкция по локальному развертыванию
@@ -101,6 +102,25 @@ python -m venv .venv
 .\.venv\Scripts\streamlit run app/frontend/ui.py           # терминал 2 → http://localhost:8501
 ```
 
+### Сайт, вход и панель администратора
+
+```powershell
+.\.venv\Scripts\python -m scripts.local_study          # сайт + API: http://127.0.0.1:8017
+```
+
+* Вход — `http://127.0.0.1:8017/#login`, регистрация — `#register`, профиль и выход — `#me`, панель администратора — `#admin` (видна в меню только роли «Администратор»).
+* Роли: `user` (обычный пользователь) и `admin`. Регистрация всегда создаёт `user`; роль меняет только администратор.
+* Учётная запись администратора создаётся локально, пароль в репозиторий не попадает (в базе хранится только хеш scrypt):
+
+```powershell
+$env:ACADEMY_ADMIN_PASSWORD = "<пароль>"
+.\.venv\Scripts\python -m scripts.create_admin --username alan --name "Кусымбаев Алан"
+Remove-Item Env:ACADEMY_ADMIN_PASSWORD
+```
+
+* Мобильное приложение с теми же аккаунтами, что и сайт: `python -m scripts.mobile_lab_server --port 8027 --shared-lab`, в приложении адрес `http://10.0.2.2:8027`, вход по логину или email.
+* Формулы автоматических расчётов — `CALCULATIONS.md`, диаграммы — `ARCHITECTURE.md` §3.
+
 ### Мобильное приложение (ЛР 10–11)
 
 ```powershell
@@ -117,6 +137,27 @@ powershell -File scripts\mobile.ps1 -Action run -ApiBaseUrl http://10.0.2.2:8027
 pytest
 ```
 
+Все виды тестирования (PowerShell, из корня проекта):
+
+```powershell
+.\.venv\Scripts\pip install -r requirements-dev.txt -r requirements-ci.txt
+.\.venv\Scripts\python -m pytest                                   # весь backend: 255 passed, 62 skipped (PostgreSQL)
+.\.venv\Scripts\python -m pytest tests/lab8 -v                     # ЛР 8: интеграция API, БД, безопасность (58)
+.\.venv\Scripts\python -m ruff check . ; .\.venv\Scripts\python -m bandit -r app   # статический анализ
+.\.venv\Scripts\python -m load_tests.run_load_tests --label after  # нагрузка 5/20/50/100 VU (~10 мин)
+.\.venv\Scripts\python -m load_tests.make_report before after      # графики и таблицы
+cd frontend; npm test; npm run build; cd ..                          # React: 59 тестов + сборка
+powershell -File scripts\mobile.ps1 -Action analyze                  # Flutter: статический анализ
+powershell -File scripts\mobile.ps1 -Action test                     # Flutter: 24 unit + 14 widget
+powershell -File scripts\mobile.ps1 -Action integration -ApiBaseUrl http://10.0.2.2:8027  # эмулятор
+powershell -File scripts\mobile.ps1 -Action build -ApiBaseUrl http://10.0.2.2:8027        # APK
+.\.venv\Scripts\python -m scripts.ci_local                          # весь конвейер CI локально
+```
+
+* `tests/lab8/` — ЛР 8: `test_integration_api.py` (200/201/400/401/403/404/409/422), `test_database.py` (CRUD, ограничения, транзакции, Rollback), `test_security.py` (SEC01–SEC10).
+* `load_tests/` — Locust-сценарий, изолированный сервер, результаты и графики (`LOAD_TEST_REPORT.md`).
+* `.github/workflows/ci.yml` — GitHub Actions (`CI_CD.md`).
+
 * `tests/test_api.py` — 24 интеграционных теста REST API словаря и мобильной авторизации (GET/POST/PATCH/DELETE, 404/409/422/401/429, фильтры, SQL-инъекция).
 * Остальные файлы `tests/` — регрессия уроков, IELTS, планировщика, офлайн-синхронизации, аккаунтов и миграций.
 * Flutter: `powershell -File scripts\mobile.ps1 -Action analyze` и `-Action test`; сквозной тест на эмуляторе — `-Action integration`.
@@ -127,7 +168,7 @@ pytest
 |---|---|---|---|
 | GET | `/api/words` | список; `search`, `skill`, `level`, `is_learned`, `min_difficulty`, `max_difficulty`, `sort_by`, `order`, `limit`, `offset` | 200, 422 |
 | GET | `/api/words/{id}` | одно слово | 200, 404 |
-| POST | `/api/words` | создать | 201, 409, 422 |
+| POST | `/api/words` | создать | 201, 400 (битый JSON), 409, 422 |
 | PATCH | `/api/words/{id}` | частичное обновление (`sqlmodel_update`) | 200, 404, 409, 422 |
 | DELETE | `/api/words/{id}` | удалить с проверкой существования | 200, 404 |
 | POST | `/api/mobile/auth/register` | регистрация, выдаёт токен | 201, 409, 422 |
@@ -146,7 +187,10 @@ pytest
 │   ├── services/        бизнес-логика (обучение, IELTS, планировщик, mobile_auth)
 │   ├── frontend/ui.py   интерфейс Streamlit
 │   └── main.py          точка входа FastAPI
-├── tests/               test_api.py и регрессионные тесты
+├── tests/               test_api.py и регрессионные тесты; tests/lab8/ — интеграция, БД, безопасность (ЛР 8)
+├── load_tests/          Locust: сценарий, запуск, графики; results/ — реальные замеры before/after
+├── test-results/        junit-XML, журналы CI, отчёты ruff/bandit/pip-audit, Flutter
+├── .github/workflows/   ci.yml — GitHub Actions
 ├── mobile/              Flutter-приложение (lib/screens, widgets, models, services, repositories, providers, utils, theme; test; integration_test)
 ├── frontend/            основной веб-клиент React (PWA)
 ├── migrations/          Alembic
@@ -156,6 +200,8 @@ pytest
 ```
 
 ## 8. Документация к защите
+
+ЛР 8–11 (корень репозитория): [ARCHITECTURE.md](ARCHITECTURE.md) · [USER_FLOW.md](USER_FLOW.md) · [LAB_REQUIREMENTS.md](LAB_REQUIREMENTS.md) · [TEST_CASES.md](TEST_CASES.md) · [BUG_REPORT.md](BUG_REPORT.md) · [SECURITY_REPORT.md](SECURITY_REPORT.md) · [LOAD_TEST_REPORT.md](LOAD_TEST_REPORT.md) · [CI_CD.md](CI_CD.md) · [DEFENSE.md](DEFENSE.md).
 
 * [docs/PROJECT_CHECKLIST.md](docs/PROJECT_CHECKLIST.md) — все критерии ЛР 1–11: статус, файл, как проверить, что показать.
 * [docs/LAB_09.md](docs/LAB_09.md), [docs/LAB_10.md](docs/LAB_10.md), [docs/LAB_11.md](docs/LAB_11.md) — отчёты по мобильной части.

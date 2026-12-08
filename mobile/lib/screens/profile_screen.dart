@@ -27,7 +27,7 @@ class ProfileScreen extends StatelessWidget {
           children: [
             const CircleAvatar(
               radius: 28,
-              backgroundColor: Color(0xffefedf9),
+              backgroundColor: academyHero,
               child: Icon(Icons.person_outline, size: 30),
             ),
             const SizedBox(height: 16),
@@ -36,6 +36,11 @@ class ProfileScreen extends StatelessWidget {
               style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w600),
             ),
             Text(user.email, style: const TextStyle(color: academyMuted)),
+            Text(
+              'Логин: ${user.username ?? '—'} · Роль: ${user.roleName}',
+              key: const Key('profile-role'),
+              style: const TextStyle(color: academyMuted),
+            ),
             const SizedBox(height: 8),
             Text('Уровень ${d['level'] ?? 1} · ${d['level_title'] ?? ''}'),
             Text('Всего опыта: ${d['total_xp'] ?? 0} XP'),
@@ -51,7 +56,7 @@ class ProfileScreen extends StatelessWidget {
               a['unlocked_on'] == null
                   ? Icons.emoji_events_outlined
                   : Icons.emoji_events,
-              color: academyGreen,
+              color: academyAccent,
             ),
             title: Text(a['title']),
             subtitle: Text('${a['description']}\n${a['progress']} / ${a['target']}'),

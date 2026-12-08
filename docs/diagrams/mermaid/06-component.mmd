@@ -1,0 +1,46 @@
+%% Component Diagram: компоненты и интерфейсы между ними
+flowchart LR
+  subgraph Web["«component» Сайт React PWA"]
+    AuthUI["Auth.tsx<br/>вход, регистрация, профиль"]
+    AdminUI["Admin.tsx<br/>панель администратора"]
+    LearnUI["App · Curriculum · Analytics<br/>Planner · Ielts · Vocabulary"]
+    AuthAPI["auth-api.ts<br/>Bearer, sessionStorage"]
+    CoreAPI["api.ts · offline-store<br/>IndexedDB"]
+  end
+  subgraph Mobile["«component» Мобильное приложение Flutter"]
+    Screens["screens/ widgets/"]
+    Providers["providers/<br/>Auth · Words · Study"]
+    Repos["repositories/"]
+    Services["services/<br/>ApiClient · SecureTokenStorage · Cache"]
+  end
+  subgraph Api["«component» FastAPI backend"]
+    IAuth(["REST /api/mobile/auth"])
+    IAdmin(["REST /api/admin"])
+    IWords(["REST /api/words"])
+    ILearn(["REST /api/lessons, /api/dashboard ..."])
+    AuthSvc["mobile_auth"]
+    Stats["learning_stats · analytics"]
+  end
+  subgraph Data["«component» Хранилище"]
+    Lab[("lab.db")]
+    Main[("database.db")]
+  end
+  AuthUI --> AuthAPI
+  AdminUI --> AuthAPI
+  LearnUI --> CoreAPI
+  AuthAPI --> IAuth
+  AuthAPI --> IAdmin
+  AuthAPI --> IWords
+  CoreAPI --> ILearn
+  Screens --> Providers --> Repos --> Services
+  Services --> IAuth
+  Services --> IWords
+  Services --> ILearn
+  IAuth --> AuthSvc
+  IAdmin --> AuthSvc
+  IAdmin --> Stats
+  IWords --> Stats
+  ILearn --> Stats
+  AuthSvc --> Lab
+  Stats --> Lab
+  Stats --> Main

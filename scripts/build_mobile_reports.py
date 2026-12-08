@@ -2,8 +2,6 @@
 from pathlib import Path
 import csv
 import json
-import textwrap
-from xml.etree import ElementTree as ET
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
 from docx.oxml import OxmlElement

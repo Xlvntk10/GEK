@@ -48,3 +48,24 @@ def test_practice_xp_daily_cap_and_recorded_minutes(client, monkeypatch):
     assert data['current_streak'] == 1
     assert client.get('/api/progress').json()['total_xp'] == data['total_xp']
     assert data['weekly_report']['minutes'] == data['minutes']
+
+
+def test_learning_calculations_follow_saved_answers(client, monkeypatch):
+    """Автоматические расчёты (CALCULATIONS.md) меняются вместе с данными в базе."""
+    monkeypatch.setattr(clock, 'now', lambda: datetime.fromisoformat('2026-11-02T19:01:00+00:00'))
+    empty = client.get('/api/dashboard').json()['learning']
+    assert empty['answers'] == dict(answers=0, correct=0, incorrect=0, correct_percent=None, incorrect_percent=None)
+    assert empty['course_progress']['completed'] == 0 and empty['course_progress']['percent'] == 0.0
+    run = start(client)
+    items = exercises(client)
+    first = items[0]
+    mistake = next(o for o in first['options'] if o != ANSWERS[0]) if first['options'] else 'definitely wrong'
+    wrong = [mistake] + list(ANSWERS[1:])
+    for item, answer in zip(items, wrong):
+        client.post(f"/api/runs/{run['id']}/answers", json={'exercise_id': item['id'], 'answer': answer})
+    learning = client.get('/api/dashboard').json()['learning']
+    assert learning['answers']['incorrect'] == 1 and learning['answers']['correct'] == len(items) - 1
+    assert learning['answers']['correct_percent'] + learning['answers']['incorrect_percent'] == 100.0
+    course = learning['course_progress']
+    assert course['completed'] == 1 and course['remaining'] == course['available'] - 1
+    assert course['percent'] == round(100 / course['available'], 1)

@@ -153,7 +153,7 @@ def test_auth_error_scenarios(api):
     assert api.post("/api/mobile/auth/register",
                     json={"email": "not-an-email", "password": "Ielts2026", "name": "X"}).status_code == 422
     wrong = api.post("/api/mobile/auth/login", json={"email": "student@academy.kz", "password": "Wrong2026"})
-    assert wrong.status_code == 401 and wrong.json()["detail"] == "Неверный email или пароль"
+    assert wrong.status_code == 401 and wrong.json()["detail"] == "Неверный логин или пароль"
     assert api.get("/api/mobile/auth/me").status_code == 401
     assert api.get("/api/words", headers={"Authorization": "Bearer forged"}).status_code == 401
 

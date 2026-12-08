@@ -1,0 +1,45 @@
+$ powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\user\OneDrive\Рабочий стол\academy ai 2.0\scripts\mobile.ps1 -Action test
+(cwd C:\Users\user\OneDrive\Рабочий стол\academy ai 2.0)
+exit code 0
+
+00:00 +0: loading R:/mobile/test/unit/models_filters_test.dart
+00:00 +0: R:/mobile/test/unit/models_filters_test.dart: Word.fromJson / toJson сохраняют все поля
+00:00 +1: R:/mobile/test/unit/models_filters_test.dart: wordStats: всего, выучено, процент и разбивка по навыкам
+00:00 +2: R:/mobile/test/unit/models_filters_test.dart: changesFrom формирует PATCH только из изменённых полей
+00:00 +3: R:/mobile/test/unit/models_filters_test.dart: WordQuery превращается в query-параметры API
+00:00 +4: R:/mobile/test/unit/models_filters_test.dart: filterWords: поиск + фильтр + сортировка вместе, исходный список не меняется
+00:00 +5: R:/mobile/test/unit/models_filters_test.dart: filterLessons: поиск, предмет и сортировка
+00:00 +6: R:/mobile/test/unit/models_filters_test.dart: StudySnapshot переживает сериализацию для офлайн-кеша
+00:00 +7: R:/mobile/test/unit/repositories_test.dart: ApiClient добавляет Bearer-токен и JSON-заголовки
+00:00 +8: R:/mobile/test/unit/repositories_test.dart: HTTP-ошибки не маскируются под офлайн, сеть — маскируется
+00:00 +9: R:/mobile/test/unit/repositories_test.dart: ошибки валидации 422 из Pydantic показываются по-человечески
+00:00 +10: R:/mobile/test/unit/repositories_test.dart: регистрация сохраняет токен в защищённое хранилище, выход удаляет
+00:00 +11: R:/mobile/test/unit/repositories_test.dart: неверный пароль: ошибка, токен не сохраняется
+00:00 +12: R:/mobile/test/unit/repositories_test.dart: restore: валидный токен — вход, отозванный — экран входа, офлайн — кеш профиля
+00:00 +13: R:/mobile/test/unit/repositories_test.dart: WordsController: CRUD через API и офлайн-копия
+00:00 +14: R:/mobile/test/unit/repositories_test.dart: ответ 401 на словарь завершает сессию
+00:00 +15: R:/mobile/test/unit/repositories_test.dart: офлайн: учебная библиотека восстанавливается из кеша, затем обновляется
+00:00 +16: R:/mobile/test/unit/validators_test.dart: Validation email: пустой и неверный формат отклоняются
+00:00 +17: R:/mobile/test/unit/validators_test.dart: Validation email: опасные символы и домен без зоны отклоняются (BUG10)
+00:00 +18: R:/mobile/test/unit/validators_test.dart: Validation пароль регистрации: длина, буквы и цифры
+00:00 +19: R:/mobile/test/unit/validators_test.dart: Validation подтверждение пароля сравнивается с оригиналом
+00:00 +20: R:/mobile/test/unit/validators_test.dart: Validation имя: пустое и слишком длинное
+00:00 +21: R:/mobile/test/unit/validators_test.dart: Validation слово и перевод обязательны, ограничены по длине
+00:00 +22: R:/mobile/test/unit/validators_test.dart: Validation адрес API принимает только http(s)-origin без учётных данных
+00:00 +23: R:/mobile/test/unit/validators_test.dart: Validation эссе и ответы IELTS
+00:00 +24: R:/mobile/test/widget/auth_flow_test.dart: без токена открывается вход; пустая форма показывает ошибки валидации
+00:01 +25: R:/mobile/test/widget/dashboard_test.dart: главная: прогресс словаря считается по реальным данным API
+00:01 +26: R:/mobile/test/widget/editor_screen_test.dart: черновик IELTS: удаление открывает подтверждение, «Отмена» сохраняет работу
+00:01 +27: R:/mobile/test/widget/words_screen_test.dart: пустой словарь: подсказка и кнопка добавления
+00:01 +28: R:/mobile/test/widget/auth_flow_test.dart: регистрация: валидация паролей, затем вход на главный экран
+00:02 +29: R:/mobile/test/widget/words_screen_test.dart: создание слова: валидация формы, POST и уведомление
+00:02 +30: R:/mobile/test/widget/words_screen_test.dart: создание слова: валидация формы, POST и уведомление
+00:02 +31: R:/mobile/test/widget/auth_flow_test.dart: навигация по 5 разделам без переполнения, ширина 320.0
+00:02 +32: R:/mobile/test/widget/words_screen_test.dart: удаление: «Отмена» сохраняет слово, «Удалить» удаляет на сервере
+00:02 +33: R:/mobile/test/widget/auth_flow_test.dart: навигация по 5 разделам без переполнения, ширина 390.0
+00:03 +34: R:/mobile/test/widget/words_screen_test.dart: поиск и фильтр по навыку отправляют query-параметры
+00:03 +35: R:/mobile/test/widget/auth_flow_test.dart: навигация по 5 разделам без переполнения, ширина 600.0
+00:03 +36: R:/mobile/test/widget/auth_flow_test.dart: навигация по 5 разделам без переполнения, ширина 600.0
+00:03 +37: R:/mobile/test/widget/auth_flow_test.dart: выход требует подтверждения и возвращает на экран входа
+00:03 +38: All tests passed!
+

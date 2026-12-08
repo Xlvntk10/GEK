@@ -69,7 +69,7 @@ void main() {
     await app.auth.register('A', 'a@academy.kz', 'Ielts2026');
     await app.auth.logout();
     expect(await app.auth.login('a@academy.kz', 'Wrong2026'), isFalse);
-    expect(app.auth.error, 'Неверный email или пароль');
+    expect(app.auth.error, 'Неверный логин или пароль');
     expect(app.tokens.token, isNull);
     app.dispose();
   });

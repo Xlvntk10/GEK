@@ -18,7 +18,7 @@ void main() {
     expect(find.byKey(const Key('login-submit')), findsOneWidget);
     await tester.tap(find.byKey(const Key('login-submit')));
     await tester.pump();
-    expect(find.text('Введите email'), findsOneWidget);
+    expect(find.text('Введите логин или email'), findsOneWidget);
     expect(find.text('Введите пароль'), findsOneWidget);
     app.dispose();
   });
@@ -55,7 +55,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('login-password')), 'Wrong2026');
     await tester.tap(find.byKey(const Key('login-submit')));
     await settle(tester);
-    expect(find.text('Неверный email или пароль'), findsOneWidget);
+    expect(find.text('Неверный логин или пароль'), findsOneWidget);
     app.dispose();
   });
 

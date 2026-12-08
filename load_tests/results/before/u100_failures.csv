@@ -1,0 +1,10 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,GET /words/{id},HTTPError('500 Server Error: Internal Server Error for url: GET /words/{id}'),10,2026-12-08T16:43:02Z,2026-12-08T16:45:03Z
+GET,GET /words,HTTPError('500 Server Error: Internal Server Error for url: GET /words'),30,2026-12-08T16:43:02Z,2026-12-08T16:45:03Z
+PATCH,PATCH /words/{id},HTTPError('500 Server Error: Internal Server Error for url: PATCH /words/{id}'),2,2026-12-08T16:43:03Z,2026-12-08T16:43:32Z
+POST,POST /auth/register,HTTPError('500 Server Error: Internal Server Error for url: POST /auth/register'),7,2026-12-08T16:43:02Z,2026-12-08T16:43:02Z
+GET,GET /words?search&filter&sort,HTTPError('500 Server Error: Internal Server Error for url: GET /words?search&filter&sort'),21,2026-12-08T16:43:02Z,2026-12-08T16:45:03Z
+POST,POST /words,CatchResponseError('status 500'),59,2026-12-08T16:43:02Z,2026-12-08T16:45:03Z
+POST,POST /words,CatchResponseError('status 0'),7,2026-12-08T16:43:02Z,2026-12-08T16:45:02Z
+GET,GET /auth/me,HTTPError('500 Server Error: Internal Server Error for url: GET /auth/me'),9,2026-12-08T16:43:03Z,2026-12-08T16:45:03Z
+GET,GET /words/{id},"ConnectionResetError(10054, 'Удаленный хост принудительно разорвал существующее подключение', None, 10054, None)",1,2026-12-08T16:45:02Z,2026-12-08T16:45:02Z
