@@ -124,6 +124,6 @@
 
 ## Что сделать вручную перед защитой
 
-1. Вписать номер группы и ФИО в `README.md` и в титульный лист `docs/Academy_AI_Report.docx`.
-2. Создать публичный репозиторий `applied-is-project-2026` на GitHub и выполнить `git remote add origin <url>` и `git push -u origin main` (история уже в локальном Git).
-3. Перед демонстрацией: запустить Docker Desktop, `docker-compose up --build`; для телефона — `python -m scripts.mobile_lab_server --port 8027` и эмулятор.
+1. ✅ Группа (ИС-24 А-4) и ФИО (Кусымбаев А. Т.) вписаны в `README.md` и титульный лист `docs/Academy_AI_Report.docx`.
+2. ✅ Репозиторий опубликован: https://github.com/Xlvntk10/Academy-AI-2.0 (ветка `main`), CI GitHub Actions — 4 задания успешны.
+3. Перед демонстрацией: запустить Docker Desktop, `docker-compose up --build`; для телефона — `python -m scripts.mobile_lab_server --port 8027 --shared-lab` (те же аккаунты, что на сайте) и эмулятор.
