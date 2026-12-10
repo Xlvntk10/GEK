@@ -1,7 +1,7 @@
-# ЛР 6: вся система одной командой:  docker compose up --build
+# ЛР 6: АРМ секретаря ГЭК одной командой:  docker compose up --build
 #   Frontend (Streamlit): http://localhost:8501
 #   Backend (Swagger UI): http://localhost:8000/docs
-# Внутри сети academy-net Streamlit обращается к бэкенду по имени сервиса: http://backend:8000
+# Внутри сети gek-net Streamlit обращается к бэкенду по имени сервиса: http://backend:8000
 # (встроенный DNS Docker сопоставляет имя сервиса с IP контейнера).
 
 services:
@@ -9,27 +9,24 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: academy-ai-backend
-    container_name: academy-backend
+    image: gek-backend
+    container_name: gek-backend
     ports:
       - "8000:8000"
     environment:
-      ACADEMY_ENV: development
-      ACADEMY_AUTH_MODE: local
-      ACADEMY_DATABASE_URL: sqlite:////data/database.db
-      ACADEMY_LAB_DATABASE_URL: sqlite:////data/lab.db
+      GEK_DATABASE_URL: sqlite:////data/gek.db
     volumes:
-      - academy-data:/data          # SQLite-файлы переживают docker compose down
+      - gek-data:/data          # база gek.db переживает docker compose down
     networks:
-      - academy-net
+      - gek-net
     restart: unless-stopped
 
   frontend:
     build:
       context: .
       dockerfile: Dockerfile.frontend
-    image: academy-ai-frontend
-    container_name: academy-frontend
+    image: gek-frontend
+    container_name: gek-frontend
     ports:
       - "8501:8501"
     environment:
@@ -38,12 +35,12 @@ services:
       backend:
         condition: service_healthy
     networks:
-      - academy-net
+      - gek-net
     restart: unless-stopped
 
 networks:
-  academy-net:
+  gek-net:
     driver: bridge
 
 volumes:
-  academy-data:
+  gek-data:

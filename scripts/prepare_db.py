@@ -1,94 +1,58 @@
-"""Back up, rehearse migrations on a copy, verify legacy rows, then upgrade.
+"""Применение миграций Alembic к базе АРМ ГЭК (с резервной копией существующего файла).
 
-Run with the API stopped. Copies are never deleted automatically.
+    python -m scripts.prepare_db                 # gek.db проекта
+    python -m scripts.prepare_db --database путь.db
 """
 import argparse
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
+
 from alembic import command
 from alembic.config import Config
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def connect_readonly(path):
-    return closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True))
+def alembic_config(path: Path) -> Config:
+    config = Config(str(ROOT / "alembic.ini"))
+    config.set_main_option("script_location", str(ROOT / "migrations"))
+    config.attributes["database_url"] = "sqlite:///" + Path(path).resolve().as_posix()
+    return config
 
 
-def verify(path):
-    with connect_readonly(path) as db:
-        if db.execute("PRAGMA integrity_check").fetchone() != ("ok",):
-            raise RuntimeError(f"Integrity check failed: {path}")
-        if db.execute("PRAGMA foreign_key_check").fetchall():
-            raise RuntimeError(f"Foreign key check failed: {path}")
-
-
-def snapshot(path):
-    with connect_readonly(path) as db:
-        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        # Preserve every existing application table, including planner and learning runs.
-        result = {}
-        for table in tables - {"alembic_version", "sqlite_sequence"}:
-            cursor = db.execute('SELECT * FROM "' + table.replace('"', '""') + '" ORDER BY 1')
-            result[table] = {"columns": [c[0] for c in cursor.description], "rows": cursor.fetchall()}
-        return result
-
-
-def assert_preserved(before, path):
-    after = snapshot(path)
-    for table, data in before.items():
-        if table not in after or not set(data["columns"]) <= set(after[table]["columns"]):
-            raise RuntimeError(f"Original columns removed: {table}")
-        positions = [after[table]["columns"].index(c) for c in data["columns"]]
-        actual = {row[positions[0]]: tuple(row[i] for i in positions) for row in after[table]["rows"]}
-        if any(actual.get(row[0]) != row for row in data["rows"]):
-            raise RuntimeError(f"Original records changed: {table}")
-
-
-def backup(source, destination):
-    if destination.exists():
-        raise FileExistsError(destination)
-    with connect_readonly(source) as src, closing(sqlite3.connect(destination)) as dest:
-        src.backup(dest)
-    verify(destination)
-
-
-def migrate(path):
-    cfg = Config(str(ROOT / "alembic.ini"))
-    cfg.attributes["database_url"] = "sqlite:///" + path.resolve().as_posix()
-    command.upgrade(cfg, "head")
-    verify(path)
-
-
-def prepare(path, backup_dir):
-    path = path.resolve()
-    backup_dir.mkdir(parents=True, exist_ok=True)
+def backup(path: Path, directory: Path | None = None) -> Path:
+    """Копия через sqlite3 backup API (согласованная даже при открытом соединении)."""
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    trial = backup_dir / f"migration-trial-{stamp}.db"
-    before = {}
-    if path.exists():
+    target = (directory or ROOT / "backups") / f"{Path(path).stem}-{stamp}.db"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(path)) as source, closing(sqlite3.connect(target)) as copy:
+        source.backup(copy)
+    return target
+
+
+def verify(path: Path):
+    with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        if db.execute("PRAGMA integrity_check").fetchone() != ("ok",):
+            raise RuntimeError(f"Проверка целостности не пройдена: {path}")
+        if db.execute("PRAGMA foreign_key_check").fetchall():
+            raise RuntimeError(f"Нарушены внешние ключи: {path}")
+
+
+def migrate(path: Path, backup_dir: Path | None = None):
+    """Новая база — все миграции с нуля; существующая — резервная копия и обновление до head."""
+    path = Path(path)
+    if path.exists() and path.stat().st_size:
         verify(path)
-        before = snapshot(path)
-        saved = backup_dir / f"academy-before-migration-{stamp}.db"
-        backup(path, saved)
-        backup(saved, trial)
-        print(f"Verified backup: {saved}")
-    migrate(trial)
-    assert_preserved(before, trial)
-    print(f"Migration rehearsal OK: {trial}")
-    # Detect writes by another process between backup and migration.
-    if path.exists() and snapshot(path) != before:
-        raise RuntimeError("Database changed during rehearsal. Stop the API and retry.")
-    migrate(path)
-    assert_preserved(before, path)
-    print("Migration OK. All original records preserved.")
+        backup(path, backup_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    command.upgrade(alembic_config(path), "head")
+    verify(path)
+    return path
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", type=Path, default=ROOT / "database.db")
-    parser.add_argument("--backup-dir", type=Path, default=ROOT / "backups")
-    args = parser.parse_args()
-    prepare(args.database, args.backup_dir)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--database", default=str(ROOT / "gek.db"))
+    print("Миграции применены:", migrate(Path(parser.parse_args().database)))

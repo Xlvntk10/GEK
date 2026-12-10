@@ -1,29 +1,15 @@
-%% Deployment Diagram: локальная демонстрация (ноутбук + эмулятор) и вариант Docker Compose
+%% Развёртывание (docker-compose.yml, Dockerfile, Dockerfile.frontend)
 flowchart TB
-  subgraph Laptop["«device» Ноутбук разработчика, Windows 11"]
-    subgraph Browser["«execution env» Браузер"]
-      PWA["React PWA<br/>http://127.0.0.1:8017"]
+  subgraph Host["Компьютер секретаря / сервер колледжа"]
+    subgraph Net["Docker-сеть gek-net"]
+      B["Контейнер gek-backend<br/>uvicorn :8000, healthcheck /api/health"]
+      S["Контейнер gek-frontend<br/>Streamlit :8501"]
     end
-    subgraph Py["«execution env» Python 3.13 .venv"]
-      Local["uvicorn scripts.local_study<br/>:8017 — сайт + API"]
-      MobSrv["uvicorn scripts.mobile_lab_server<br/>:8027 — API для телефона"]
-      Locust["Locust load_tests<br/>(только для нагрузочного теста)"]
-    end
-    subgraph Files["«artifact» Файлы SQLite"]
-      Profile[(".local-study/profile.db")]
-      LabDb[("lab.db — аккаунты, роли, слова")]
-    end
-    subgraph Emu["«device» Android-эмулятор Pixel 7 Pro"]
-      Apk["app-debug.apk<br/>Flutter"]
-    end
+    V[("Том gek-data<br/>/data/gek.db")]
   end
-  subgraph Docker["«execution env» Docker Compose (альтернатива)"]
-    BE["backend :8000"]
-    ST["streamlit :8501"]
-  end
-  PWA -- "HTTP 127.0.0.1:8017" --> Local
-  Apk -- "HTTP 10.0.2.2:8027" --> MobSrv
-  Local --> Profile
-  Local --> LabDb
-  MobSrv -- "--shared-lab" --> LabDb
-  ST --> BE
+  P["Браузер: сайт React<br/>(сборка frontend/dist)"]
+  Ph["Телефон: Flutter APK"]
+  S -->|"http://backend:8000"| B
+  B --> V
+  P -->|":8000"| B
+  Ph -->|"Wi-Fi :8000"| B

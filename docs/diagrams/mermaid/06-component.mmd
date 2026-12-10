@@ -1,46 +1,14 @@
-%% Component Diagram: компоненты и интерфейсы между ними
+%% Компоненты сайта (frontend/src)
 flowchart LR
-  subgraph Web["«component» Сайт React PWA"]
-    AuthUI["Auth.tsx<br/>вход, регистрация, профиль"]
-    AdminUI["Admin.tsx<br/>панель администратора"]
-    LearnUI["App · Curriculum · Analytics<br/>Planner · Ielts · Vocabulary"]
-    AuthAPI["auth-api.ts<br/>Bearer, sessionStorage"]
-    CoreAPI["api.ts · offline-store<br/>IndexedDB"]
-  end
-  subgraph Mobile["«component» Мобильное приложение Flutter"]
-    Screens["screens/ widgets/"]
-    Providers["providers/<br/>Auth · Words · Study"]
-    Repos["repositories/"]
-    Services["services/<br/>ApiClient · SecureTokenStorage · Cache"]
-  end
-  subgraph Api["«component» FastAPI backend"]
-    IAuth(["REST /api/mobile/auth"])
-    IAdmin(["REST /api/admin"])
-    IWords(["REST /api/words"])
-    ILearn(["REST /api/lessons, /api/dashboard ..."])
-    AuthSvc["mobile_auth"]
-    Stats["learning_stats · analytics"]
-  end
-  subgraph Data["«component» Хранилище"]
-    Lab[("lab.db")]
-    Main[("database.db")]
-  end
-  AuthUI --> AuthAPI
-  AdminUI --> AuthAPI
-  LearnUI --> CoreAPI
-  AuthAPI --> IAuth
-  AuthAPI --> IAdmin
-  AuthAPI --> IWords
-  CoreAPI --> ILearn
-  Screens --> Providers --> Repos --> Services
-  Services --> IAuth
-  Services --> IWords
-  Services --> ILearn
-  IAuth --> AuthSvc
-  IAdmin --> AuthSvc
-  IAdmin --> Stats
-  IWords --> Stats
-  ILearn --> Stats
-  AuthSvc --> Lab
-  Stats --> Lab
-  Stats --> Main
+  App["App.tsx<br/>шапка, меню, маршруты #hash"]
+  App --> Session["Session.tsx — Заседание"]
+  App --> Queue["Queue.tsx — Очередь защит"]
+  App --> Card["DefenseCard.tsx — оценки и итог"]
+  App --> Prot["Protocol.tsx — протокол, печать"]
+  App --> Stats["Stats.tsx — статистика"]
+  App --> Manage["Manage.tsx — группы, записи, комиссия"]
+  App --> Admin["Admin.tsx — аккаунты"]
+  App --> Auth["Auth.tsx — вход, регистрация, профиль"]
+  Session & Queue & Card & Prot & Stats & Manage & Admin --> GA["gek-api.ts<br/>типы, права, useLoader"]
+  Auth & GA --> AA["auth-api.ts<br/>токен в sessionStorage, fetch /api"]
+  AA -->|HTTP| API["FastAPI"]

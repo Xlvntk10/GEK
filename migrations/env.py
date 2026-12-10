@@ -1,6 +1,7 @@
-"""Online migrations only; SQLite DDL and data run in one real transaction."""
+"""Alembic: онлайн-миграции базы АРМ ГЭК. DDL SQLite выполняется в одной транзакции."""
 from alembic import context
 from sqlalchemy import event
+
 from app.database.db import DATABASE_URL, make_engine
 
 
@@ -15,7 +16,7 @@ if supplied is not None:
     run(supplied)
 else:
     if context.is_offline_mode():
-        raise RuntimeError("Use online migrations against a verified database copy.")
+        raise RuntimeError("Используйте онлайн-миграции: alembic upgrade head")
     engine = make_engine(context.config.attributes.get("database_url", DATABASE_URL))
 
     @event.listens_for(engine, "connect")

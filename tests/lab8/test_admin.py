@@ -1,152 +1,129 @@
-"""Роли, вход по логину и панель администратора (AD01–AD12).
+"""Роли, вход по логину и панель администратора (AD01–AD12)."""
+from sqlmodel import Session, select
 
-Тестовые учётные записи вымышленные и создаются во временной lab.db.
-"""
-import sqlite3
-
-from sqlmodel import Session
-
-from app.database.db import init_lab_db, make_engine
 from app.database.models import AppUser
-from app.services import learning_stats
+from app.services import auth
 from scripts.create_admin import ensure_admin
-from tests.lab8.conftest import PASSWORD, add, register
-
-ADMIN_PASSWORD = "Admin2026"
+from tests.conftest import PASSWORD, current_id, score_all
 
 
-def admin_headers(api, lab_engine):
-    ensure_admin(lab_engine, "boss", "Тестовый администратор", "boss@academy.test", ADMIN_PASSWORD)
-    response = api.post("/api/mobile/auth/login", json={"login": "boss", "password": ADMIN_PASSWORD})
-    assert response.status_code == 200, response.text
-    assert response.json()["user"]["role"] == "admin"
+def login(api, login_value, password=PASSWORD):
+    return api.post("/api/auth/login", json={"login": login_value, "password": password})
+
+
+def bearer(response):
     return {"Authorization": "Bearer " + response.json()["access_token"]}
 
 
+def member_ids(api, headers):
+    return [m["id"] for m in api.get("/api/commission", headers=headers).json()["members"]]
+
+
 def test_ad01_register_with_username_and_login_by_username(api):
-    response = api.post("/api/mobile/auth/register", json={
-        "username": "Aruzhan", "email": "aru@academy.test", "password": PASSWORD, "name": "Аружан"})
-    assert response.status_code == 201
-    assert response.json()["user"] == {"id": 1, "username": "aruzhan", "email": "aru@academy.test",
-                                       "name": "Аружан", "role": "user"}
-    by_login = api.post("/api/mobile/auth/login", json={"login": "ARUZHAN", "password": PASSWORD})
-    by_email = api.post("/api/mobile/auth/login", json={"login": "aru@academy.test", "password": PASSWORD})
-    assert by_login.status_code == 200 and by_email.status_code == 200
+    response = api.post("/api/auth/register", json={"username": "zharaskhan", "email": "zh@gek.test",
+                                                    "password": PASSWORD, "name": "Жарасхан Н. Ж."})
+    assert response.status_code == 201 and response.json()["user"]["username"] == "zharaskhan"
+    assert login(api, "ZharasKhan").status_code == 200  # логин без учёта регистра
+    assert login(api, "zh@gek.test").status_code == 200
 
 
 def test_ad02_username_generated_from_email_and_unique(api):
-    register(api, email="student@academy.test")
-    second = api.post("/api/mobile/auth/register", json={"email": "student@other.test", "password": PASSWORD, "name": "B"})
-    assert second.json()["user"]["username"] == "student2"
-    taken = api.post("/api/mobile/auth/register", json={
-        "username": "student", "email": "x@academy.test", "password": PASSWORD, "name": "C"})
-    assert taken.status_code == 409
+    first = api.post("/api/auth/register", json={"email": "sec@gek.test", "password": PASSWORD, "name": "А"})
+    second = api.post("/api/auth/register", json={"email": "sec@other.test", "password": PASSWORD, "name": "Б"})
+    assert first.json()["user"]["username"] == "sec" and second.json()["user"]["username"] == "sec2"
 
 
-def test_ad03_registration_cannot_choose_role(api):
-    response = api.post("/api/mobile/auth/register", json={
-        "email": "hacker@academy.test", "password": PASSWORD, "name": "H", "role": "admin"})
-    assert response.status_code == 422  # лишнее поле запрещено (extra=forbid)
+def test_ad03_registration_cannot_choose_role_or_member(api):
+    for extra in ({"role": "admin"}, {"member_id": 1}):
+        body = {"email": "x@gek.test", "password": PASSWORD, "name": "X", **extra}
+        assert api.post("/api/auth/register", json=body).status_code == 422
+    user = api.post("/api/auth/register", json={"email": "x@gek.test", "password": PASSWORD, "name": "X"}).json()
+    assert user["user"]["role"] == "member" and user["user"]["member_id"] is None
 
 
 def test_ad04_invalid_login_format_and_wrong_password(api):
-    register(api)
-    assert api.post("/api/mobile/auth/login", json={"login": "a b", "password": PASSWORD}).status_code == 422
-    assert api.post("/api/mobile/auth/login", json={"password": PASSWORD}).status_code == 422
-    wrong = api.post("/api/mobile/auth/login", json={"login": "student", "password": "Wrong2026"})
-    assert wrong.status_code == 401 and wrong.json()["detail"] == "Неверный логин или пароль"
+    assert api.post("/api/auth/login", json={"login": "a b", "password": PASSWORD}).status_code == 422
+    assert api.post("/api/auth/login", json={"login": "nobody", "password": PASSWORD}).status_code == 401
 
 
-def test_ad05_user_cannot_open_admin_panel(api):
-    headers = register(api)
-    assert api.get("/api/admin/stats").status_code == 401
-    assert api.get("/api/admin/stats", headers=headers).status_code == 403
-    assert api.get("/api/admin/users", headers=headers).status_code == 403
-    assert api.delete("/api/admin/users/1", headers=headers).status_code == 403
+def test_ad05_non_admin_roles_cannot_open_admin_panel(api, chair, secretary, members):
+    for headers in (chair, secretary, members[0]):
+        assert api.get("/api/admin/users", headers=headers).status_code == 403
+        assert api.get("/api/admin/stats", headers=headers).status_code == 403
 
 
-def test_ad06_admin_lists_users_and_statistics_from_database(api, lab_engine):
-    user = register(api)
-    add(api, user)
-    second = add(api, user, term="meticulous")
-    api.patch(f"/api/words/{second['id']}", json={"is_learned": True}, headers=user)
-    headers = admin_headers(api, lab_engine)
-    users = api.get("/api/admin/users", headers=headers).json()
-    student = next(u for u in users if u["username"] == "student")
-    assert (student["words"], student["learned"], student["learned_percent"]) == (2, 1, 50.0)
-    assert "password_hash" not in student
-    stats = api.get("/api/admin/stats", headers=headers).json()
-    assert stats["users"]["total"] == 2 and stats["users"]["admins"] == 1 and stats["users"]["regular"] == 1
-    assert stats["words"]["total"] == 2 and stats["words"]["learned"] == 1 and stats["words"]["learned_percent"] == 50.0
-    assert stats["sessions"]["active"] >= 2 and len(stats["registrations"]) == 14
-    assert api.get("/api/admin/users", params={"search": "stud"}, headers=headers).json()[0]["username"] == "student"
-    assert [u["username"] for u in api.get("/api/admin/users", params={"role": "admin"}, headers=headers).json()] == ["boss"]
+def test_ad06_admin_lists_users_and_statistics_from_database(api, engine, group_id, admin, chair, members):
+    score_all(api, current_id(engine, group_id), chair, members)
+    users = api.get("/api/admin/users", headers=admin).json()
+    assert {u["role"] for u in users} == {"admin", "chair", "member"}
+    chair_row = next(u for u in users if u["role"] == "chair")
+    assert chair_row["member_name"] == "Ахметова С. Б." and chair_row["scores_given"] == 1
+    assert [u["username"] for u in api.get("/api/admin/users", params={"role": "member"}, headers=admin).json()] \
+        == ["member1", "member2", "member3", "member4"]
+    stats = api.get("/api/admin/stats", headers=admin).json()
+    assert stats["users"]["total"] == 6 and stats["users"]["by_role"]["member"] == 4
+    assert stats["defenses"]["total"] == 20 and stats["defenses"]["groups"] == 1
+    assert stats["sessions"]["active"] == 6
 
 
-def test_ad07_admin_creates_promotes_and_deletes_user(api, lab_engine):
-    headers = admin_headers(api, lab_engine)
-    created = api.post("/api/admin/users", headers=headers, json={
-        "username": "teacher", "email": "teacher@academy.test", "name": "Учитель", "password": PASSWORD})
-    assert created.status_code == 201 and created.json()["role"] == "user"
-    uid = created.json()["id"]
-    promoted = api.patch(f"/api/admin/users/{uid}", json={"role": "admin"}, headers=headers)
-    assert promoted.json()["role"] == "admin"
-    assert api.post("/api/admin/users", headers=headers, json={
-        "username": "teacher", "email": "t2@academy.test", "name": "У", "password": PASSWORD}).status_code == 409
-    assert api.delete(f"/api/admin/users/{uid}", headers=headers).status_code == 204
-    assert api.delete(f"/api/admin/users/{uid}", headers=headers).status_code == 404
+def test_ad07_admin_creates_binds_and_deletes_accounts(api, admin):
+    ids = member_ids(api, admin)
+    chair = api.post("/api/admin/users", json={"username": "chairman", "email": "chair@gek.test", "name": "Председатель",
+                                               "password": PASSWORD, "role": "chair", "member_id": ids[0]},
+                     headers=admin)
+    assert chair.status_code == 201 and chair.json()["role_name"] == "председатель ГЭК"
+    wrong_place = api.post("/api/admin/users", json={"username": "m1", "email": "m1@gek.test", "name": "Член",
+                                                     "password": PASSWORD, "role": "member", "member_id": ids[0]},
+                           headers=admin)
+    assert wrong_place.status_code == 422  # член комиссии не может занять строку председателя
+    secretary = api.post("/api/admin/users", json={"username": "secretary", "email": "s@gek.test", "name": "Секретарь",
+                                                   "password": PASSWORD, "role": "secretary"}, headers=admin)
+    assert secretary.status_code == 201 and secretary.json()["member_id"] is None
+    assert login(api, "secretary").status_code == 200
+    assert api.delete(f"/api/admin/users/{secretary.json()['id']}", headers=admin).status_code == 204
+    assert login(api, "secretary").status_code == 401
 
 
-def test_ad08_blocked_user_cannot_login_and_loses_sessions(api, lab_engine):
-    user = register(api)
-    headers = admin_headers(api, lab_engine)
-    uid = api.get("/api/mobile/auth/me", headers=user).json()["id"]
-    assert api.patch(f"/api/admin/users/{uid}", json={"is_active": False}, headers=headers).json()["is_active"] is False
-    assert api.get("/api/words", headers=user).status_code == 401  # старый токен отозван
-    blocked = api.post("/api/mobile/auth/login", json={"login": "student", "password": PASSWORD})
-    assert blocked.status_code == 403
-    api.patch(f"/api/admin/users/{uid}", json={"is_active": True}, headers=headers)
-    assert api.post("/api/mobile/auth/login", json={"login": "student", "password": PASSWORD}).status_code == 200
+def test_ad08_one_account_per_commission_member(api, admin):
+    ids = member_ids(api, admin)
+    body = {"email": "a@gek.test", "username": "aaa", "name": "А", "password": PASSWORD, "role": "member",
+            "member_id": ids[1]}
+    assert api.post("/api/admin/users", json=body, headers=admin).status_code == 201
+    again = api.post("/api/admin/users", json={**body, "email": "b@gek.test", "username": "bbb"}, headers=admin)
+    assert again.status_code == 409
 
 
-def test_ad09_admin_cannot_lock_themselves_out(api, lab_engine):
-    headers = admin_headers(api, lab_engine)
-    me = api.get("/api/mobile/auth/me", headers=headers).json()["id"]
-    assert api.patch(f"/api/admin/users/{me}", json={"role": "user"}, headers=headers).status_code == 409
-    assert api.patch(f"/api/admin/users/{me}", json={"is_active": False}, headers=headers).status_code == 409
-    assert api.delete(f"/api/admin/users/{me}", headers=headers).status_code == 409
-    assert api.patch(f"/api/admin/users/{me}", json={"role": "owner"}, headers=headers).status_code == 422
+def test_ad09_blocked_user_cannot_login_and_loses_sessions(api, admin):
+    created = api.post("/api/admin/users", json={"username": "blocked", "email": "b@gek.test", "name": "Б",
+                                                 "password": PASSWORD, "role": "secretary"}, headers=admin).json()
+    headers = bearer(login(api, "blocked"))
+    blocked = api.patch(f"/api/admin/users/{created['id']}", json={"is_active": False}, headers=admin)
+    assert blocked.status_code == 200 and blocked.json()["is_active"] is False
+    assert api.get("/api/auth/me", headers=headers).status_code == 401
+    assert login(api, "blocked").status_code == 403
 
 
-def test_ad10_create_admin_script_stores_only_hash(lab_engine):
-    user, created = ensure_admin(lab_engine, "alan", "Тестовый админ", "alan@academy.local", ADMIN_PASSWORD)
-    again, created_again = ensure_admin(lab_engine, "alan", "Тестовый админ", "alan@academy.local", ADMIN_PASSWORD)
-    assert created and not created_again and user.id == again.id
-    with Session(lab_engine) as session:
-        stored = session.get(AppUser, user.id)
-        assert stored.role == "admin" and stored.password_hash.startswith("scrypt$")
-        assert ADMIN_PASSWORD not in stored.password_hash
-
-
-def test_ad11_old_lab_db_is_upgraded_without_data_loss(tmp_path):
-    path = tmp_path / "old-lab.db"
-    with sqlite3.connect(path) as db:  # схема lab.db до добавления ролей
-        db.execute("CREATE TABLE appuser (id INTEGER PRIMARY KEY, email VARCHAR(254) NOT NULL UNIQUE, "
-                   "name VARCHAR(40) NOT NULL, password_hash VARCHAR NOT NULL, created_at DATETIME NOT NULL)")
-        db.execute("INSERT INTO appuser VALUES (1, 'old@academy.test', 'Old', 'scrypt$00$00', '2026-12-01 10:00:00')")
-    engine = make_engine("sqlite:///" + path.as_posix())
-    init_lab_db(engine)
+def test_ad10_admin_cannot_lock_themselves_out(api, engine, admin):
     with Session(engine) as session:
-        old = session.get(AppUser, 1)
-        assert (old.email, old.role, old.is_active, old.username) == ("old@academy.test", "user", True, None)
-    engine.dispose()
+        admin_id = session.exec(select(AppUser.id).where(AppUser.role == "admin")).one()
+    for change in ({"role": "secretary"}, {"is_active": False}):
+        assert api.patch(f"/api/admin/users/{admin_id}", json=change, headers=admin).status_code == 409
+    assert api.delete(f"/api/admin/users/{admin_id}", headers=admin).status_code == 409
 
 
-def test_ad12_learning_formulas():
-    assert learning_stats.percent(1, 3) == 33.3 and learning_stats.percent(0, 0) is None
-    answers = learning_stats.answer_stats(correct=7, total=10)
-    assert answers == dict(answers=10, correct=7, incorrect=3, correct_percent=70.0, incorrect_percent=30.0)
-    assert learning_stats.task_success(completed=3, overdue=1)["success_percent"] == 75.0
-    srs = learning_stats.srs_stats(total_cards=10, boxes=[5, 5, 2], reviews=8, correct_reviews=6)
-    assert (srs["learned"], srs["remaining"], srs["learned_percent"], srs["review_accuracy"]) == (2, 8, 20.0, 75.0)
-    assert learning_stats.word_stats([])["learned_percent"] == 0.0
+def test_ad11_role_change_and_password_reset_end_sessions(api, admin):
+    created = api.post("/api/admin/users", json={"username": "promote", "email": "p@gek.test", "name": "П",
+                                                 "password": PASSWORD, "role": "secretary"}, headers=admin).json()
+    headers = bearer(login(api, "promote"))
+    reset = api.patch(f"/api/admin/users/{created['id']}", json={"password": "Reset2026pass"}, headers=admin)
+    assert reset.status_code == 200 and api.get("/api/auth/me", headers=headers).status_code == 401
+    assert login(api, "promote", "Reset2026pass").status_code == 200
+
+
+def test_ad12_create_admin_script_stores_only_hash(engine):
+    user, created = ensure_admin(engine, "alan", "Кусымбаев Алан", "alan@gek.local", "Admin2026pass")
+    assert created and user.role == "admin"
+    assert user.password_hash.startswith("scrypt$") and "Admin2026pass" not in user.password_hash
+    assert auth.verify_password("Admin2026pass", user.password_hash)
+    again, created_again = ensure_admin(engine, "alan", "Кусымбаев Алан", "alan@gek.local", "Other2026pass")
+    assert not created_again and again.id == user.id and auth.verify_password("Other2026pass", again.password_hash)

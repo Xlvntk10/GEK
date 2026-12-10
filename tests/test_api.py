@@ -1,186 +1,136 @@
-"""ЛР 7: интеграционные тесты REST API «Мой словарь» и мобильной авторизации.
-
-TestClient вызывает приложение напрямую, без запуска uvicorn. Каждый тест получает
-чистые временные базы database.db и lab.db, поэтому рабочие данные не меняются.
-"""
+"""ЛР 3–4: REST API аттестаций и групп — GET, POST, PATCH, DELETE, фильтры, 404, 422."""
 import pytest
-from fastapi.testclient import TestClient
 
-from app.database.db import make_engine
-from app.main import create_app
-from app.services import mobile_auth
-
-WORD = {"term": "resilient", "translation": "устойчивый", "example": "Children are resilient.",
-        "skill": "reading", "level": "B2", "difficulty": 4}
+from tests.conftest import PROJECT, add_defense
 
 
-@pytest.fixture
-def api(database, tmp_path):
-    engine = make_engine("sqlite:///" + database.as_posix())
-    lab = make_engine("sqlite:///" + (tmp_path / "lab.db").as_posix())
-    mobile_auth._failures.clear()
-    with TestClient(create_app(engine, lab_engine=lab)) as client:
-        yield client
-    engine.dispose()
-    lab.dispose()
+def test_list_requires_login(api):
+    assert api.get("/api/defenses").status_code == 401
+    assert api.get("/api/groups").status_code == 401
 
 
-def add(api, headers=None, **changes):
-    response = api.post("/api/words", json={**WORD, **changes}, headers=headers)
-    assert response.status_code == 201, response.text
-    return response.json()
-
-
-def register(api, email="student@academy.kz", password="Ielts2026", name="Аружан"):
-    response = api.post("/api/mobile/auth/register", json={"email": email, "password": password, "name": name})
-    assert response.status_code == 201, response.text
-    return {"Authorization": "Bearer " + response.json()["access_token"]}
-
-
-# --- ЛР 3: GET и POST ---------------------------------------------------------
-
-def test_get_words_returns_200_and_list(api):
-    response = api.get("/api/words")
+def test_get_list_returns_seeded_queue_in_order(api, secretary, group_id):
+    response = api.get("/api/defenses", params={"group_id": group_id}, headers=secretary)
     assert response.status_code == 200
-    assert response.json() == []
-    assert response.headers["x-total-count"] == "0"
+    rows = response.json()
+    assert len(rows) == 20 and response.headers["x-total-count"] == "20"
+    assert [row["order_no"] for row in rows] == list(range(1, 21))
+    assert rows[0]["status"] == "current" and rows[1]["status"] == "waiting"
+    assert rows[0]["members_total"] == 5 and rows[0]["scored"] == 0 and rows[0]["average"] is None
 
 
-def test_post_word_returns_201_and_created_object(api):
-    response = api.post("/api/words", json=WORD)
-    assert response.status_code == 201
-    body = response.json()
-    assert body["id"] > 0 and body["term"] == "resilient" and body["is_learned"] is False
-    assert api.get(f"/api/words/{body['id']}").json()["translation"] == "устойчивый"
+def test_get_by_id_and_missing_id(api, secretary):
+    first = api.get("/api/defenses/1", headers=secretary)
+    assert first.status_code == 200 and first.json()["group_name"] == "ИС-24 А4"
+    missing = api.get("/api/defenses/9999", headers=secretary)
+    assert missing.status_code == 404 and "9999" in missing.json()["detail"]
 
 
-@pytest.mark.parametrize("bad", [
-    {"term": "   "},                 # пустое название
-    {"difficulty": 0},               # вне диапазона 1..5
-    {"difficulty": 9},
-    {"level": "Z9"},                 # неизвестный уровень
-    {"skill": "cooking"},            # неизвестный навык
-    {"id": 999},                     # подделка системного поля запрещена
+def test_post_creates_project_at_end_of_queue(api, secretary, group_id):
+    created = add_defense(api, secretary, group_id)
+    assert created["order_no"] == 21 and created["status"] == "waiting"
+    assert created["assessment_name"] == "Дипломный проект"
+    assert api.get(f"/api/defenses/{created['id']}", headers=secretary).json()["student_name"] == PROJECT["student_name"]
+
+
+def test_post_exam_does_not_need_supervisor_and_reviewer(api, secretary, group_id):
+    exam = add_defense(api, secretary, group_id, assessment_type="exam", topic="Базы данных",
+                       supervisor="", reviewer="")
+    assert exam["assessment_name"] == "Государственный экзамен" and exam["supervisor"] == ""
+
+
+@pytest.mark.parametrize("changes", [
+    {"supervisor": ""},                      # у проекта нет руководителя
+    {"student_name": "  "},                  # пустое ФИО
+    {"topic": "ab"},                         # слишком короткая тема
+    {"assessment_type": "coursework"},       # неизвестный вид аттестации
+    {"student_name": "x" * 121},             # длиннее 120 символов
 ])
-def test_post_invalid_data_returns_422(api, bad):
-    assert api.post("/api/words", json={**WORD, **bad}).status_code == 422
+def test_post_invalid_data_returns_422(api, secretary, group_id, changes):
+    response = api.post("/api/defenses", json={**PROJECT, "group_id": group_id, **changes}, headers=secretary)
+    assert response.status_code == 422
 
 
-def test_get_missing_word_returns_404(api):
-    response = api.get("/api/words/424242")
-    assert response.status_code == 404
-    assert "не найдено" in response.json()["detail"]
+def test_post_into_missing_group_returns_404(api, secretary):
+    assert api.post("/api/defenses", json={**PROJECT, "group_id": 999}, headers=secretary).status_code == 404
 
 
-def test_duplicate_term_returns_409(api):
-    add(api)
-    assert api.post("/api/words", json=WORD).status_code == 409
+def test_duplicate_student_and_type_returns_409(api, secretary, group_id):
+    add_defense(api, secretary, group_id)
+    again = api.post("/api/defenses", json={**PROJECT, "group_id": group_id,
+                                            "student_name": PROJECT["student_name"].upper()}, headers=secretary)
+    assert again.status_code == 409
+    # Тот же студент может сдавать ещё и госэкзамен.
+    add_defense(api, secretary, group_id, assessment_type="exam", topic="Программирование")
 
 
-# --- ЛР 4: PATCH, DELETE, фильтрация ------------------------------------------
-
-def test_patch_changes_only_sent_fields(api):
-    word = add(api)
-    response = api.patch(f"/api/words/{word['id']}", json={"difficulty": 2})
+def test_patch_changes_only_given_fields(api, secretary, group_id):
+    created = add_defense(api, secretary, group_id)
+    response = api.patch(f"/api/defenses/{created['id']}", json={"topic": "Новая тема проекта"}, headers=secretary)
     assert response.status_code == 200
-    after = api.get(f"/api/words/{word['id']}").json()
-    assert after["difficulty"] == 2
-    assert {k: after[k] for k in ("term", "translation", "level", "skill")} == \
-        {k: word[k] for k in ("term", "translation", "level", "skill")}
+    body = response.json()
+    assert body["topic"] == "Новая тема проекта" and body["supervisor"] == PROJECT["supervisor"]
+    assert api.patch(f"/api/defenses/{created['id']}", json={}, headers=secretary).status_code == 422
+    assert api.patch("/api/defenses/9999", json={"topic": "Тема"}, headers=secretary).status_code == 404
 
 
-@pytest.mark.parametrize("bad", [{}, {"term": None}, {"difficulty": 6}, {"owner_id": 5}])
-def test_patch_rejects_invalid_or_empty_changes(api, bad):
-    word = add(api)
-    assert api.patch(f"/api/words/{word['id']}", json=bad).status_code == 422
+def test_patch_project_without_reviewer_is_rejected(api, secretary, group_id):
+    created = add_defense(api, secretary, group_id)
+    assert api.patch(f"/api/defenses/{created['id']}", json={"reviewer": ""}, headers=secretary).status_code == 422
 
 
-def test_delete_removes_row_and_then_patch_returns_404(api):
-    word = add(api)
-    response = api.delete(f"/api/words/{word['id']}")
-    assert response.status_code == 200
-    assert response.json()["deleted"] is True
-    assert api.get(f"/api/words/{word['id']}").status_code == 404
-    assert api.patch(f"/api/words/{word['id']}", json={"difficulty": 1}).status_code == 404
-    assert api.delete(f"/api/words/{word['id']}").status_code == 404
+def test_delete_returns_204_and_record_disappears(api, secretary, group_id):
+    created = add_defense(api, secretary, group_id)
+    response = api.delete(f"/api/defenses/{created['id']}", headers=secretary)
+    assert response.status_code == 204 and response.content == b""
+    assert api.get(f"/api/defenses/{created['id']}", headers=secretary).status_code == 404
+    assert api.delete(f"/api/defenses/{created['id']}", headers=secretary).status_code == 404
 
 
-def test_search_filters_and_sorting(api):
-    add(api, term="abundant", translation="обильный", difficulty=2, skill="writing", level="B1")
-    add(api, term="meticulous", translation="тщательный", difficulty=5, skill="writing", level="C1")
-    add(api, term="commute", translation="поездка на работу", difficulty=1, skill="listening", level="A2",
-        is_learned=True)
-    terms = lambda r: [w["term"] for w in r.json()]  # noqa: E731
-    assert terms(api.get("/api/words", params={"search": "METIC"})) == ["meticulous"]
-    assert terms(api.get("/api/words", params={"search": "поездка"})) == ["commute"]
-    assert terms(api.get("/api/words", params={"skill": "writing", "sort_by": "term", "order": "asc"})) == \
-        ["abundant", "meticulous"]
-    assert terms(api.get("/api/words", params={"min_difficulty": 2, "max_difficulty": 4})) == ["abundant"]
-    assert terms(api.get("/api/words", params={"is_learned": True})) == ["commute"]
-    assert terms(api.get("/api/words", params={"sort_by": "difficulty", "order": "desc"}))[0] == "meticulous"
-    assert api.get("/api/words", params={"limit": 1}).headers["x-total-count"] == "3"
+def test_search_filter_sort_and_pagination(api, secretary, group_id):
+    add_defense(api, secretary, group_id, assessment_type="exam", student_name="Экзаменов Ерлан",
+                topic="Базы данных", supervisor="", reviewer="")
+    by_name = api.get("/api/defenses", params={"search": "кусымбаев"}, headers=secretary).json()
+    assert [row["student_name"] for row in by_name] == ["Кусымбаев Алан Талгатулы"]
+    by_topic = api.get("/api/defenses", params={"search": "библиотеки"}, headers=secretary).json()
+    assert len(by_topic) == 1
+    by_supervisor = api.get("/api/defenses", params={"search": "Ахметов"}, headers=secretary)
+    assert by_supervisor.headers["x-total-count"] == "4"
+    exams = api.get("/api/defenses", params={"assessment_type": "exam"}, headers=secretary).json()
+    assert [row["student_name"] for row in exams] == ["Экзаменов Ерлан"]
+    current = api.get("/api/defenses", params={"status": "current"}, headers=secretary).json()
+    assert len(current) == 1 and current[0]["order_no"] == 1
+    names = [row["student_name"] for row in api.get(
+        "/api/defenses", params={"sort_by": "student_name", "order": "desc", "limit": 3}, headers=secretary).json()]
+    assert names == sorted(names, reverse=True) and len(names) == 3
+    page = api.get("/api/defenses", params={"limit": 5, "offset": 18}, headers=secretary)
+    assert len(page.json()) == 3 and page.headers["x-total-count"] == "21"
 
 
-def test_search_is_safe_against_sql_injection(api):
-    add(api)
-    response = api.get("/api/words", params={"search": "%' OR 1=1 --"})
-    assert response.status_code == 200 and response.json() == []
+@pytest.mark.parametrize("params", [{"status": "unknown"}, {"limit": 0}, {"sort_by": "password_hash"},
+                                    {"min_average": 4.5, "max_average": 3}, {"min_average": 6}])
+def test_invalid_query_parameters_return_422(api, secretary, params):
+    assert api.get("/api/defenses", params=params, headers=secretary).status_code == 422
 
 
-def test_invalid_range_returns_422(api):
-    assert api.get("/api/words", params={"min_difficulty": 4, "max_difficulty": 2}).status_code == 422
-    assert api.get("/api/words", params={"sort_by": "password"}).status_code == 422
+def test_groups_crud(api, secretary, admin):
+    created = api.post("/api/groups", json={"name": " ИС-24 Б1 ", "specialty": "ИС"}, headers=secretary)
+    assert created.status_code == 201
+    group = created.json()
+    assert group["name"] == "ИС-24 Б1" and group["total"] == 0
+    assert api.post("/api/groups", json={"name": "ис-24 б1"}, headers=secretary).status_code == 409
+    assert api.post("/api/groups", json={"name": "И"}, headers=secretary).status_code == 422
+    renamed = api.patch(f"/api/groups/{group['id']}", json={"name": "ИС-24 Б2"}, headers=secretary)
+    assert renamed.status_code == 200 and renamed.json()["name"] == "ИС-24 Б2"
+    assert [g["name"] for g in api.get("/api/groups", headers=secretary).json()] == ["ИС-24 А4", "ИС-24 Б2"]
+    assert api.delete(f"/api/groups/{group['id']}", headers=secretary).status_code == 403  # только админ
+    assert api.delete(f"/api/groups/{group['id']}", headers=admin).status_code == 204
+    assert api.get(f"/api/groups/{group['id']}", headers=admin).status_code == 404
 
 
-# --- ЛР 10: регистрация, вход, выход, изоляция данных -------------------------
-
-def test_register_login_me_logout(api):
-    headers = register(api)
-    me = api.get("/api/mobile/auth/me", headers=headers)
-    assert me.status_code == 200 and me.json()["email"] == "student@academy.kz"
-    login = api.post("/api/mobile/auth/login", json={"email": "STUDENT@academy.kz", "password": "Ielts2026"})
-    assert login.status_code == 200 and login.json()["token_type"] == "bearer"
-    assert api.post("/api/mobile/auth/logout", headers=headers).json() == {"signed_out": True}
-    assert api.get("/api/mobile/auth/me", headers=headers).status_code == 401
-
-
-def test_auth_error_scenarios(api):
-    register(api)
-    assert api.post("/api/mobile/auth/register",
-                    json={"email": "student@academy.kz", "password": "Ielts2026", "name": "X"}).status_code == 409
-    assert api.post("/api/mobile/auth/register",
-                    json={"email": "new@academy.kz", "password": "short", "name": "X"}).status_code == 422
-    assert api.post("/api/mobile/auth/register",
-                    json={"email": "not-an-email", "password": "Ielts2026", "name": "X"}).status_code == 422
-    wrong = api.post("/api/mobile/auth/login", json={"email": "student@academy.kz", "password": "Wrong2026"})
-    assert wrong.status_code == 401 and wrong.json()["detail"] == "Неверный логин или пароль"
-    assert api.get("/api/mobile/auth/me").status_code == 401
-    assert api.get("/api/words", headers={"Authorization": "Bearer forged"}).status_code == 401
-
-
-def test_login_rate_limit_returns_429(api):
-    register(api, email="limit@academy.kz")
-    for _ in range(mobile_auth.MAX_FAILURES):
-        api.post("/api/mobile/auth/login", json={"email": "limit@academy.kz", "password": "Wrong2026"})
-    blocked = api.post("/api/mobile/auth/login", json={"email": "limit@academy.kz", "password": "Ielts2026"})
-    assert blocked.status_code == 429
-
-
-def test_each_user_sees_only_own_words(api):
-    first, second = register(api, email="a@academy.kz"), register(api, email="b@academy.kz")
-    own = add(api, headers=first, term="private")
-    add(api, term="shared")
-    assert [w["term"] for w in api.get("/api/words", headers=first).json()] == ["private"]
-    assert api.get("/api/words", headers=second).json() == []
-    assert [w["term"] for w in api.get("/api/words").json()] == ["shared"]
-    assert api.get(f"/api/words/{own['id']}", headers=second).status_code == 404
-    assert api.delete(f"/api/words/{own['id']}", headers=second).status_code == 404
-    # Одно и то же слово могут хранить разные пользователи.
-    add(api, headers=second, term="private")
-
-
-def test_password_is_not_stored_in_plain_text():
-    stored = mobile_auth.hash_password("Ielts2026")
-    assert "Ielts2026" not in stored and stored.startswith("scrypt$")
-    assert mobile_auth.verify_password("Ielts2026", stored)
-    assert not mobile_auth.verify_password("ielts2026", stored)
+def test_first_defense_of_new_group_becomes_current(api, secretary):
+    group = api.post("/api/groups", json={"name": "ИС-23 А1"}, headers=secretary).json()
+    first = add_defense(api, secretary, group["id"])
+    second = add_defense(api, secretary, group["id"], student_name="Второй Студент Группы")
+    assert (first["status"], second["status"]) == ("current", "waiting")
+    assert api.get(f"/api/groups/{group['id']}", headers=secretary).json()["current_defense_id"] == first["id"]

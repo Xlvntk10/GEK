@@ -1,28 +1,12 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
-import { academyPwa } from './pwa-plugin'
-import { readFileSync } from 'node:fs'
 
-const certificate = process.env.ACADEMY_HTTPS_CERT
-const privateKey = process.env.ACADEMY_HTTPS_KEY
-if (Boolean(certificate) !== Boolean(privateKey)) {
-  throw new Error('Set both ACADEMY_HTTPS_CERT and ACADEMY_HTTPS_KEY for local HTTPS.')
-}
-const https = certificate && privateKey ? { cert: readFileSync(certificate), key: readFileSync(privateKey) } : undefined
-
+// Сайт АРМ секретаря ГЭК. В режиме разработки запросы /api проксируются на FastAPI (по умолчанию порт 8000,
+// другой адрес можно задать переменной GEK_API_URL).
+const api = process.env.GEK_API_URL || 'http://127.0.0.1:8000'
 export default defineConfig({
-  plugins: [react(), academyPwa()],
-  server: {
-    https,
-    port: 5173,
-    strictPort: true,
-    proxy: { '/api': 'http://127.0.0.1:8000' },
-  },
-  preview: {
-    https,
-    port: 4173,
-    strictPort: true,
-    proxy: { '/api': 'http://127.0.0.1:8000' },
-  },
+  plugins: [react()],
+  server: { port: 5173, strictPort: true, proxy: { '/api': api } },
+  preview: { port: 4173, strictPort: true, proxy: { '/api': api } },
   test: { environment: 'jsdom', setupFiles: './src/test-setup.ts', globals: true, maxWorkers: 2, testTimeout: 15000 },
 })

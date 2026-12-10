@@ -1,6 +1,5 @@
-%% Class Diagram: модели lab.db, сервисы backend и слои мобильного клиента
+%% Модели SQLModel (app/database/models.py)
 classDiagram
-  direction LR
   class AppUser {
     +int id
     +str username
@@ -8,74 +7,54 @@ classDiagram
     +str name
     +str password_hash
     +str role
+    +int member_id
     +bool is_active
-    +datetime created_at
-    +datetime last_login_at
   }
   class AuthToken {
     +str token_hash
     +int user_id
-    +datetime created_at
     +datetime expires_at
   }
-  class StudyWord {
+  class CommissionMember {
     +int id
-    +int owner_id
-    +str term
-    +str translation
-    +str example
-    +str skill
-    +str level
-    +int difficulty
-    +bool is_learned
+    +int position
+    +str full_name
+    +str title
   }
-  class mobile_auth {
-    <<service>>
-    +hash_password(password) str
-    +verify_password(password, stored) bool
-    +issue_token(session, user) dict
-    +required_user() AppUser
-    +required_admin() AppUser
-    +find_by_login(session, login) AppUser
-    +check_rate_limit(login)
+  class GekSettings {
+    +int id
+    +date session_date
+    +str secretary_name
+    +str commission_title
   }
-  class learning_stats {
-    <<service>>
-    +percent(part, total) float
-    +word_stats(words) dict
-    +answer_stats(correct, total) dict
-    +task_success(completed, overdue) dict
-    +srs_stats(...) dict
+  class StudyGroup {
+    +int id
+    +str name
+    +str specialty
   }
-  class AuthController {
-    <<Flutter provider>>
-    +AppUser user
-    +login(login, password) bool
-    +register(name, email, password) bool
-    +logout()
+  class Defense {
+    +int id
+    +int group_id
+    +int order_no
+    +str student_name
+    +str assessment_type
+    +str topic
+    +str supervisor
+    +str reviewer
+    +str status
+    +int final_grade
+    +int protocol_number
   }
-  class AuthRepository {
-    <<Flutter repository>>
-    +login(login, password) AppUser
-    +register(...) AppUser
-    +restore()
+  class Score {
+    +int id
+    +int defense_id
+    +int member_id
+    +int value
+    +int updated_by_id
   }
-  class ApiClient {
-    +get(path)
-    +post(path, body)
-    +patch(path, body)
-    +delete(path)
-  }
-  class SecureTokenStorage {
-    +read() String
-    +write(token)
-    +clear()
-  }
-  AppUser "1" --> "*" AuthToken : tokens
-  AppUser "1" --> "*" StudyWord : words
-  mobile_auth ..> AppUser
-  mobile_auth ..> AuthToken
-  learning_stats ..> StudyWord
-  AuthController --> AuthRepository
-  AuthRepository --> ApiClient
-  ApiClient --> SecureTokenStorage
+  AppUser "1" --> "*" AuthToken
+  AppUser "0..1" --> "0..1" CommissionMember : строка оценок
+  StudyGroup "1" --> "*" Defense
+  Defense "1" --> "*" Score
+  CommissionMember "1" --> "*" Score
+  AppUser "1" --> "*" Score : автор

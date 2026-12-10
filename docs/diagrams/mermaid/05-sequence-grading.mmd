@@ -1,0 +1,21 @@
+%% Оценивание и подтверждение итога (app/routers/defenses.py)
+sequenceDiagram
+  actor M as Член комиссии
+  actor C as Председатель
+  participant W as Сайт / приложение
+  participant A as FastAPI
+  participant D as SQLite
+  M->>W: выбирает оценку 4
+  W->>A: PUT /api/defenses/{id}/score {value: 4}
+  A->>A: проверка токена, роли и своей строки
+  A->>D: INSERT/UPDATE score
+  A-->>W: 200, карточка: средний балл, рекомендуемая оценка
+  Note over W: карточка обновляется каждые 4 с
+  C->>W: «Подтвердить результат», итог 5
+  W->>A: POST /api/defenses/{id}/confirm {final_grade: 5}
+  alt выставлены не все 5 оценок
+    A-->>W: 409 «Выставлены не все оценки: X из 5»
+  else все оценки есть
+    A->>D: status = done, final_grade, confirmed_at
+    A-->>W: 200, оценки закрыты
+  end

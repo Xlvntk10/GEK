@@ -1,39 +1,21 @@
-%% Общая архитектура Academy AI (по исходному коду: app/main.py, scripts/local_study.py, mobile/lib)
+%% Общая архитектура АРМ секретаря ГЭК (app/main.py, frontend/, mobile/, app/frontend/ui.py)
 flowchart TB
   subgraph Clients["Клиенты"]
-    F["Flutter-приложение<br/>Android APK, mobile/"]
-    R["React PWA<br/>frontend/ — сайт"]
-    S["Streamlit UI<br/>app/frontend/ui.py"]
+    R["Сайт React + TypeScript<br/>frontend/ (Vite)"]
+    F["Мобильное приложение Flutter<br/>mobile/"]
+    S["Streamlit-интерфейс<br/>app/frontend/ui.py"]
   end
-  subgraph Backend["Backend: FastAPI (app/main.py)"]
-    MW["Middleware<br/>Origin/CSRF → 403, no-store, nosniff"]
-    VAL["Pydantic-схемы<br/>422 значения · 400 битый JSON"]
-    subgraph Routers["Роутеры"]
-      AUTHR["/api/mobile/auth<br/>register · login · me · logout"]
-      ADM["/api/admin<br/>stats · users CRUD"]
-      WRD["/api/words<br/>CRUD · stats"]
-      LRN["/api/lessons · /api/runs<br/>/api/ielts · /api/planner<br/>/api/vocabulary · /api/dashboard"]
-    end
-    subgraph Services["Сервисы app/services"]
-      MA["mobile_auth<br/>scrypt, токены, роли, лимит 429"]
-      LS["learning_stats<br/>формулы прогресса"]
-      AN["analytics · learning<br/>planner · ielts"]
-    end
+  subgraph API["Backend FastAPI — app/main.py"]
+    MW["Middleware: проверка Origin, CORS,<br/>заголовки безопасности"]
+    AU["/api/auth — вход, регистрация, профиль"]
+    GR["/api/groups — группы, очередь, статистика"]
+    DF["/api/defenses — аттестации, оценки,<br/>итог, протокол"]
+    CM["/api/commission — состав ГЭК"]
+    AD["/api/admin — аккаунты и статистика"]
+    SV["services: auth.py (роли, токены),<br/>gek.py (расчёты)"]
   end
-  ORM["SQLModel / SQLAlchemy<br/>сессия на запрос, пул 20+30"]
-  DB1[("database.db / profile.db<br/>уроки, ответы, план, IELTS")]
-  DB2[("lab.db<br/>AppUser, AuthToken, StudyWord")]
-  F -- "HTTPS/HTTP JSON + Bearer" --> MW
-  R -- "JSON + Bearer (вход) /<br/>X-Academy-Request" --> MW
-  S -- "HTTP JSON" --> MW
-  MW --> VAL --> Routers
-  AUTHR --> MA
-  ADM --> MA
-  ADM --> LS
-  WRD --> LS
-  LRN --> AN
-  AN --> LS
-  MA --> ORM
-  Services --> ORM
-  ORM --> DB1
-  ORM --> DB2
+  DB[("SQLite gek.db<br/>SQLModel + Alembic")]
+  R & F & S -->|"HTTP JSON + Bearer-токен"| MW
+  MW --> AU & GR & DF & CM & AD
+  AU & GR & DF & CM & AD --> SV
+  SV --> DB

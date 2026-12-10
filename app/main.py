@@ -1,68 +1,46 @@
-"""Academy AI API. Database preparation is an explicit, separate command."""
+"""АРМ секретаря ГЭК — REST API (FastAPI).
+
+create_app(engine) собирает приложение: тесты передают собственный движок с временной
+базой, рабочий запуск использует gek.db (или GEK_DATABASE_URL).
+"""
 import os
-from fastapi import FastAPI
-from fastapi import HTTPException, Request
+
+from fastapi import FastAPI, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
-from starlette.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
-from app.cloud_accounts import CloudAccounts
-from app.accounts import AccountConfig, Accounts, COOKIE
-from app.routers.accounts import router as accounts_router
-from app.routers.sync import router as sync_router
-from app.database.db import engine
-from app.routers.exercises import router
-from app.routers.planner import router as planner_router
-from app.routers.analytics import router as analytics_router
-from app.routers.vocabulary import router as vocabulary_router
-from app.routers.ielts import router as ielts_router
-from app.routers.offline import router as offline_router
-from app.routers.widgets import router as widgets_router
-from app.routers.words import router as words_router
-from app.routers.mobile_auth import router as mobile_auth_router
+
+from app.database.db import engine as default_engine
 from app.routers.admin import router as admin_router
-from app.database.db import lab_engine as default_lab_engine
+from app.routers.auth import router as auth_router
+from app.routers.commission import router as commission_router
+from app.routers.defenses import router as defenses_router
+from app.routers.groups import router as groups_router
+from app.routers.overview import router as overview_router
 
-# Модуль «Личный словарь» и мобильные аккаунты используют собственный Bearer-токен,
-# поэтому cookie-проверка веб-аккаунтов Supabase к этим путям не применяется.
-LAB_PATHS = ("/api/words", "/api/mobile/")
+DEFAULT_ORIGINS = ("http://127.0.0.1:8017", "http://localhost:8017", "http://127.0.0.1:5173",
+                   "http://localhost:5173", "http://127.0.0.1:8501", "http://localhost:8501")
 
 
-def lab_api_enabled():
-    return os.environ.get("ACADEMY_ENV") != "production" or os.environ.get("ACADEMY_LAB_API") == "1"
+def allowed_origins() -> tuple[str, ...]:
+    """Сайты, которым разрешены изменяющие запросы. Задаются через GEK_ALLOWED_ORIGINS (через запятую)."""
+    extra = os.environ.get("GEK_ALLOWED_ORIGINS", "")
+    return DEFAULT_ORIGINS + tuple(origin.strip() for origin in extra.split(",") if origin.strip())
 
 
-def create_app(database_engine=None, accounts=None, lab_engine=None):
-    application = FastAPI(title="Academy AI", version="2.0.0",
-        description="IELTS-платформа: уроки, IELTS Studio, планировщик и CRUD «Личный словарь» (/api/words).")
-    application.state.engine = database_engine if database_engine is not None else engine
-    application.state.lab_engine = lab_engine if lab_engine is not None else default_lab_engine
-    cloud = application.state.engine.dialect.name == "postgresql"
-    if os.environ.get("ACADEMY_ENV") == "production":
-        if not cloud:
-            raise RuntimeError("Production requires PostgreSQL persistent storage")
-        if application.state.engine.url.query.get("sslmode") != "verify-full":
-            raise RuntimeError("Production PostgreSQL requires TLS sslmode=verify-full")
-    config = AccountConfig.from_environment(cloud=cloud) if accounts is None else None
-    if cloud and accounts is None and config is None:
-        raise RuntimeError("PostgreSQL requires Supabase account mode")
-    manager = accounts
-    if manager is None and config:
-        manager = CloudAccounts(config, application.state.engine) if cloud else Accounts(config)
-    if os.environ.get("ACADEMY_ENV") == "production" and (not manager or not manager.config.secure):
-        raise RuntimeError("Production accounts require an HTTPS public origin")
-    application.state.accounts = manager
-    application.include_router(accounts_router)
-    application.include_router(sync_router)
-    application.include_router(router)
-    application.include_router(planner_router)
-    application.include_router(analytics_router)
-    application.include_router(vocabulary_router)
-    application.include_router(ielts_router)
-    application.include_router(offline_router)
-    application.include_router(widgets_router)
+def create_app(database_engine=None):
+    application = FastAPI(
+        title="АРМ секретаря ГЭК", version="3.0.0",
+        description="Автоматизированное рабочее место секретаря государственной экзаменационной комиссии: "
+                    "группы, очередь защит, оценки членов комиссии, итог, протоколы и статистика.")
+    application.state.engine = database_engine if database_engine is not None else default_engine
+    origins = allowed_origins()
+
+    for router in (auth_router, overview_router, groups_router, defenses_router, commission_router, admin_router):
+        application.include_router(router)
+
     @application.exception_handler(RequestValidationError)
     async def malformed_json_is_400(request: Request, exc: RequestValidationError):
         # ЛР 8: синтаксически неверный JSON — ошибка клиента 400 Bad Request,
@@ -71,60 +49,42 @@ def create_app(database_engine=None, accounts=None, lab_engine=None):
             return JSONResponse({"detail": "Некорректный JSON в теле запроса"}, status_code=400)
         return await request_validation_exception_handler(request, exc)
 
-    if lab_api_enabled():
-        application.include_router(words_router)
-        application.include_router(mobile_auth_router)
-        application.include_router(admin_router)
-
     @application.middleware("http")
-    async def private_api_responses(request, call_next):
-        manager = application.state.accounts
-        tenant_engine = None
-        try:
-            if manager and request.url.path.startswith("/api/") and not request.url.path.startswith(LAB_PATHS):
-                if request.method not in {"GET", "HEAD", "OPTIONS"}:
-                    if request.headers.get("origin") != manager.config.origin or request.headers.get("x-academy-request") != "1":
-                        raise HTTPException(403, "Запрос должен исходить из Academy AI")
-                if not request.url.path.startswith("/api/auth/") and request.url.path != "/api/health":
-                    user = await run_in_threadpool(manager.resolve, request.cookies.get(COOKIE))
-                    if request.headers.get("x-academy-account") != user["id"]:
-                        raise HTTPException(409, "Аккаунт в другой вкладке изменился. Открой приложение заново.")
-                    request.state.user = user
-                    tenant_engine = await run_in_threadpool(manager.tenant_engine, user["id"])
-                    request.state.engine = tenant_engine
-            response = await call_next(request)
-        except HTTPException as exc:
-            response = JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
-        except OperationalError:
-            response = JSONResponse({"detail": "База временно недоступна. Сохранённые на устройстве ответы можно отправить позже."}, status_code=503)
-        finally:
-            if tenant_engine is not None and tenant_engine is not application.state.engine:
-                tenant_engine.dispose()
+    async def security_headers(request: Request, call_next):
+        # Защита от CSRF: изменяющий запрос из браузера с чужого сайта отклоняется (403).
+        # Мобильное приложение и Streamlit не передают Origin и проходят по Bearer-токену.
+        origin = request.headers.get("origin")
+        if (request.url.path.startswith("/api/") and request.method not in {"GET", "HEAD", "OPTIONS"}
+                and origin and origin not in origins):
+            response = JSONResponse({"detail": "Недопустимый источник запроса"}, status_code=403)
+        else:
+            try:
+                response = await call_next(request)
+            except OperationalError:
+                response = JSONResponse({"detail": "База данных временно недоступна. Повторите попытку."},
+                                        status_code=503)
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
-            response.headers["CDN-Cache-Control"] = "no-store"
-            response.headers["Surrogate-Control"] = "no-store"
-            vary = [part.strip() for part in response.headers.get("Vary", "").split(",") if part.strip()]
-            for name in ("Cookie", "Origin", "X-Academy-Account"):
-                if name.lower() not in {part.lower() for part in vary}:
-                    vary.append(name)
-            response.headers["Vary"] = ", ".join(vary)
         response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
         return response
 
-    if os.environ.get("ACADEMY_SERVE_FRONTEND") == "1":
+    @application.get("/api/health", tags=["health"])
+    def health():
+        return {"status": "ok", "service": "gek"}
+
+    if os.environ.get("GEK_SERVE_FRONTEND") == "1":
         from app.web import mount_frontend
         mount_frontend(application)
     else:
-        @application.get("/")
+        @application.get("/", include_in_schema=False)
         def home():
-            return {"message": "Academy AI: IELTS preparation", "docs": "/docs"}
+            return {"message": "АРМ секретаря ГЭК", "docs": "/docs"}
 
-    if manager:
-        application.add_middleware(CORSMiddleware, allow_origins=[manager.config.origin],
-            allow_credentials=True, allow_methods=["GET", "POST"],
-            allow_headers=["Content-Type", "X-Academy-Request", "X-Academy-Account", "If-Match"])
+    application.add_middleware(CORSMiddleware, allow_origins=list(origins), allow_credentials=False,
+                               allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+                               allow_headers=["Content-Type", "Authorization"], expose_headers=["X-Total-Count"])
     return application
 
 

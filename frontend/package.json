@@ -1,7 +1,7 @@
 {
-  "name": "academy-ai-frontend",
+  "name": "gek-frontend",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -22,7 +22,6 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.0.0",
-    "fake-indexeddb": "^6.2.4",
     "jsdom": "^26.0.0",
     "typescript": "~5.9.3",
     "vite": "^7.3.0",

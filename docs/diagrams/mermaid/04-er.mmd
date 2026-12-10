@@ -1,108 +1,57 @@
-%% ER Diagram: lab.db (авторизация и словарь) и основные таблицы database.db
+%% ER-диаграмма базы gek.db (migrations/versions/0001_gek.py)
 erDiagram
-  APPUSER ||--o{ AUTHTOKEN : "имеет сессии"
-  APPUSER ||--o{ STUDYWORD : "владеет словами"
+  APPUSER ||--o{ AUTHTOKEN : "имеет"
+  COMMISSIONMEMBER |o--o| APPUSER : "привязан"
+  STUDYGROUP ||--o{ DEFENSE : "содержит"
+  DEFENSE ||--o{ SCORE : "получает"
+  COMMISSIONMEMBER ||--o{ SCORE : "ставит"
+  APPUSER |o--o{ SCORE : "изменил"
   APPUSER {
     int id PK
-    varchar username UK "логин"
-    varchar email UK
-    varchar name
-    varchar password_hash "scrypt$соль$хеш"
-    varchar role "user | admin"
+    string username UK
+    string email UK
+    string password_hash
+    string role
+    int member_id FK
     bool is_active
-    datetime created_at
-    datetime last_login_at
   }
   AUTHTOKEN {
-    varchar token_hash PK "SHA-256 токена"
+    string token_hash PK
     int user_id FK
-    datetime created_at
     datetime expires_at
   }
-  STUDYWORD {
+  COMMISSIONMEMBER {
     int id PK
-    int owner_id FK "NULL = демо-словарь"
-    varchar term "UNIQUE(owner_id, term)"
-    varchar translation
-    varchar example
-    varchar skill
-    varchar level
-    int difficulty "1..5"
-    bool is_learned
-    datetime created_at
-    datetime updated_at
+    int position UK
+    string full_name
+    string title
   }
-  SKILL ||--o{ LESSON : ""
-  LESSON ||--o{ EXERCISE : ""
-  EXERCISE ||--o{ ATTEMPT : ""
-  LESSON ||--o{ LESSONRUN : ""
-  LESSONRUN ||--o{ RUNANSWER : ""
-  ATTEMPT ||--|| RUNANSWER : ""
-  LESSON ||--o{ VOCABULARYCARD : ""
-  VOCABULARYCARD ||--o| VOCABULARYPROGRESS : ""
-  VOCABULARYCARD ||--o{ VOCABULARYREVIEW : ""
-  PLANWEEK ||--o{ STUDYTASK : ""
-  IELTSTEST ||--o{ IELTSRUN : ""
-  SKILL {
+  GEKSETTINGS {
     int id PK
-    varchar name UK
+    date session_date
+    string secretary_name
+    string commission_title
   }
-  LESSON {
+  STUDYGROUP {
     int id PK
-    int skill_id FK
-    varchar title
+    string name UK
+    string specialty
   }
-  EXERCISE {
+  DEFENSE {
     int id PK
-    int lesson_id FK
-    int points
+    int group_id FK
+    int order_no
+    string student_name
+    string assessment_type
+    string topic
+    string status
+    int final_grade
+    int protocol_number UK
   }
-  ATTEMPT {
+  SCORE {
     int id PK
-    int exercise_id FK
-    bool is_correct
-    int earned_points
-  }
-  LESSONRUN {
-    varchar id PK
-    int lesson_id FK
-    datetime completed_at
-  }
-  RUNANSWER {
-    int id PK
-    varchar run_id FK
-    int attempt_id FK
-  }
-  VOCABULARYCARD {
-    int id PK
-    int lesson_id FK
-    varchar term UK
-  }
-  VOCABULARYPROGRESS {
-    int card_id PK
-    int box "0..5"
-    date due_on
-  }
-  VOCABULARYREVIEW {
-    varchar id PK
-    int card_id FK
-    bool is_correct
-  }
-  PLANWEEK {
-    date week_start PK
-  }
-  STUDYTASK {
-    varchar id PK
-    date plan_week FK
-    varchar status
-    int actual_minutes
-  }
-  IELTSTEST {
-    varchar id PK
-    varchar section
-  }
-  IELTSRUN {
-    varchar id PK
-    varchar test_id FK
-    json result
+    int defense_id FK
+    int member_id FK
+    int value
+    int updated_by_id FK
   }
